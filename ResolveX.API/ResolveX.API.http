@@ -1,0 +1,6 @@
+@ResolveX.API_HostAddress = http://localhost:5180
+
+GET {{ResolveX.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

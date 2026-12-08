@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ResolveX.API/ResolveX.API.csproj" />
+  <Project Path="ResolveX.Application/ResolveX.Application.csproj" />
+  <Project Path="ResolveX.Core/ResolveX.Core.csproj" />
+  <Project Path="ResolveX.Infrastructure/ResolveX.Infrastructure.csproj" />
+  <Project Path="ResolveX.Tests/ResolveX.Tests.csproj" />
+</Solution>
