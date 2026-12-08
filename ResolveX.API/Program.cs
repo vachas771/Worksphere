@@ -1,8 +1,16 @@
 using Microsoft.OpenApi.Models;
+using ResolveX.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services (Dependency Injection container) ----------
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' was not found. " +
+        "Set it with: dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"...\"");
+
+builder.Services.AddInfrastructure(connectionString);
+
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
