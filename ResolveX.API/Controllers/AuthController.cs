@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ResolveX.Application.DTOs.Auth;
 using ResolveX.Application.Interfaces;
@@ -15,9 +16,7 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
-    /// <summary>
-    /// Registers a new employee account.
-    /// </summary>
+    /// <summary>Registers a new employee account. Public.</summary>
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status400BadRequest)]
@@ -33,9 +32,7 @@ public class AuthController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    /// <summary>
-    /// Validates credentials. (A JWT token will be returned here in Phase 5.)
-    /// </summary>
+    /// <summary>Validates credentials and returns a JWT token. Public.</summary>
     [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status401Unauthorized)]
@@ -49,5 +46,21 @@ public class AuthController : ControllerBase
         }
 
         return Ok(result);
+    }
+
+    /// <summary>Returns the identity found in the caller's token. Any logged-in user.</summary>
+    [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult Me()
+    {
+        return Ok(new
+        {
+            id = User.FindFirst("sub")?.Value,
+            email = User.FindFirst("email")?.Value,
+            fullName = User.FindFirst("name")?.Value,
+            roles = User.FindAll("role").Select(c => c.Value)
+        });
     }
 }

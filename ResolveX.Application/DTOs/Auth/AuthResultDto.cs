@@ -6,8 +6,12 @@ public class AuthResultDto
     public IReadOnlyList<string> Errors { get; set; } = Array.Empty<string>();
     public UserInfoDto? User { get; set; }
 
-    public static AuthResultDto Success(UserInfoDto user) =>
-        new() { Succeeded = true, User = user };
+    /// <summary>JWT access token. Only returned by login.</summary>
+    public string? Token { get; set; }
+    public DateTime? ExpiresAtUtc { get; set; }
+
+    public static AuthResultDto Success(UserInfoDto user, string? token = null, DateTime? expiresAtUtc = null) =>
+        new() { Succeeded = true, User = user, Token = token, ExpiresAtUtc = expiresAtUtc };
 
     public static AuthResultDto Failure(IEnumerable<string> errors) =>
         new() { Succeeded = false, Errors = errors.ToList() };
