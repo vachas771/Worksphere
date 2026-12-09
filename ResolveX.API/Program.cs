@@ -1,5 +1,6 @@
 using Microsoft.OpenApi.Models;
 using ResolveX.Infrastructure;
+using ResolveX.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +27,13 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// ---------- 2. Configure the HTTP request pipeline (middleware) ----------
+// ---------- 2. Seed the roles (runs on every startup, only creates missing ones) ----------
+using (var scope = app.Services.CreateScope())
+{
+    await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
+}
+
+// ---------- 3. Configure the HTTP request pipeline (middleware) ----------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
