@@ -50,6 +50,8 @@ public static class DependencyInjection
         // ----- Repositories -----
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
 
         // ----- Infrastructure-level services -----
         services.AddScoped<IAuthService, AuthService>();

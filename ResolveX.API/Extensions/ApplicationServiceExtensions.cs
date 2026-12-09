@@ -1,3 +1,4 @@
+using ResolveX.API.Services;
 using ResolveX.Application.Interfaces;
 using ResolveX.Application.Services;
 
@@ -7,8 +8,12 @@ public static class ApplicationServiceExtensions
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<ITicketService, TicketService>();
 
         return services;
     }

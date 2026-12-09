@@ -1,9 +1,11 @@
+using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
 using ResolveX.API.Extensions;
 using ResolveX.API.Middleware;
 using ResolveX.Infrastructure;
 using ResolveX.Infrastructure.Data;
 using ResolveX.Infrastructure.Settings;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +30,12 @@ builder.Services.AddInfrastructure(connectionString, jwtSettings);
 builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // Send and accept enums as text ("InProgress") instead of numbers (4).
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
