@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ResolveX.Application.Interfaces;
 using ResolveX.Core.Entities;
+using ResolveX.Core.Interfaces;
 using ResolveX.Infrastructure.Data;
+using ResolveX.Infrastructure.Repositories;
 using ResolveX.Infrastructure.Services;
 using ResolveX.Infrastructure.Settings;
 
@@ -45,7 +47,11 @@ public static class DependencyInjection
         services.AddSingleton(jwtSettings);
         services.AddScoped<ITokenService, JwtTokenService>();
 
-        // ----- Application services -----
+        // ----- Repositories -----
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // ----- Infrastructure-level services -----
         services.AddScoped<IAuthService, AuthService>();
 
         return services;

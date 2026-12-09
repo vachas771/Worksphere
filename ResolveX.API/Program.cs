@@ -1,5 +1,6 @@
 using Microsoft.OpenApi.Models;
 using ResolveX.API.Extensions;
+using ResolveX.API.Middleware;
 using ResolveX.Infrastructure;
 using ResolveX.Infrastructure.Data;
 using ResolveX.Infrastructure.Settings;
@@ -24,6 +25,7 @@ if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Le
 
 // ---------- 2. Register services (Dependency Injection container) ----------
 builder.Services.AddInfrastructure(connectionString, jwtSettings);
+builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
 
 builder.Services.AddControllers();
@@ -38,7 +40,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Employee IT Support and Workplace Issue Management System"
     });
 
-    // Adds the "Authorize" button to Swagger so tokens can be tested there too.
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -67,7 +68,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// ---------- 3. Seed roles and the first Super Admin ----------
+// ---------- 3. Seed roles, the first Super Admin and starter data ----------
 using (var scope = app.Services.CreateScope())
 {
     await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
@@ -83,9 +84,13 @@ using (var scope = app.Services.CreateScope())
             adminPassword,
             builder.Configuration["SeedAdmin:FullName"] ?? "System Administrator");
     }
+
+    await DefaultDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 // ---------- 4. Configure the HTTP request pipeline (middleware) ----------
+app.UseMiddleware<ExceptionHandlingMiddleware>();   // first: catches errors from everything below
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -94,8 +99,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthentication();   // 1st: who is calling? (reads the token)
-app.UseAuthorization();    // 2nd: are they allowed? (checks roles)
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
