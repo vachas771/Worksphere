@@ -16,7 +16,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         string connectionString,
-        JwtSettings jwtSettings)
+        JwtSettings jwtSettings,
+        FileStorageSettings storageSettings)
     {
         // ----- Database -----
         services.AddDbContext<ApplicationDbContext>(options =>
@@ -47,13 +48,19 @@ public static class DependencyInjection
         services.AddSingleton(jwtSettings);
         services.AddScoped<ITokenService, JwtTokenService>();
 
+        // ----- File storage -----
+        services.AddSingleton(storageSettings);
+        services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+
         // ----- Repositories -----
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>();
 
-        // ----- Infrastructure-level services -----
+        // ----- Infrastructure-level services (they need Identity) -----
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
 

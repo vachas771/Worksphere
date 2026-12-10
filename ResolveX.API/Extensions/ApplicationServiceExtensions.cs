@@ -14,6 +14,9 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ITicketService, TicketService>();
+        services.AddScoped<ITicketAccessService, TicketAccessService>();
+        services.AddScoped<ICommentService, CommentService>();
+        services.AddScoped<IAttachmentService, AttachmentService>();
 
         return services;
     }

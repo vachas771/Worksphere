@@ -26,7 +26,16 @@ if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Le
 }
 
 // ---------- 2. Register services (Dependency Injection container) ----------
-builder.Services.AddInfrastructure(connectionString, jwtSettings);
+var storageSettings = builder.Configuration.GetSection("FileStorage").Get<FileStorageSettings>()
+    ?? new FileStorageSettings();
+
+// A relative folder name is placed inside the API project folder.
+if (!Path.IsPathRooted(storageSettings.RootPath))
+{
+    storageSettings.RootPath = Path.Combine(builder.Environment.ContentRootPath, storageSettings.RootPath);
+}
+
+builder.Services.AddInfrastructure(connectionString, jwtSettings, storageSettings);
 builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
 

@@ -127,4 +127,13 @@ public class TicketsController : ControllerBase
     {
         return Ok(await _ticketService.ReopenAsync(id, request));
     }
+    /// <summary>The ticket's audit trail (who changed what, and when).</summary>
+    [HttpGet("{id:int}/history")]
+    [ProducesResponseType(typeof(IReadOnlyList<TicketHistoryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetHistory(int id)
+    {
+        return Ok(await _ticketService.GetHistoryAsync(id));
+    }
 }

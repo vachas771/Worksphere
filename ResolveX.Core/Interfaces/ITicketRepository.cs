@@ -17,4 +17,6 @@ public interface ITicketRepository
     Task UpdateAsync(Ticket ticket, IEnumerable<TicketHistory> history);
 
     Task<(List<Ticket> Items, int TotalCount)> GetPagedAsync(TicketFilter filter);
+    /// <summary>All history entries of a ticket, oldest first, with who made each change.</summary>
+    Task<List<TicketHistory>> GetHistoryAsync(int ticketId);
 }

@@ -35,6 +35,7 @@ public class ExceptionHandlingMiddleware
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            BadHttpRequestException badRequest => (badRequest.StatusCode, "Invalid request"),
             _ => (StatusCodes.Status500InternalServerError, "Server error")
         };
 

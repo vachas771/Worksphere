@@ -18,4 +18,5 @@ public interface ITicketService
     Task<TicketDetailDto> UpdateStatusAsync(int id, UpdateTicketStatusDto request);
     Task<TicketDetailDto> CloseAsync(int id);
     Task<TicketDetailDto> ReopenAsync(int id, ReopenTicketDto request);
+    Task<IReadOnlyList<TicketHistoryDto>> GetHistoryAsync(int id);
 }

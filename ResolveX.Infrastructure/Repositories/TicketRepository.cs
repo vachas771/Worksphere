@@ -157,4 +157,13 @@ public class TicketRepository : ITicketRepository
         // A tie-breaker keeps page boundaries stable when many rows share the same value.
         return ordered.ThenBy(t => t.Id);
     }
+    public async Task<List<TicketHistory>> GetHistoryAsync(int ticketId)
+    {
+        return await _context.TicketHistories
+            .AsNoTracking()
+            .Include(h => h.ChangedBy)
+            .Where(h => h.TicketId == ticketId)
+            .OrderBy(h => h.CreatedAt).ThenBy(h => h.Id)
+            .ToListAsync();
+    }
 }
