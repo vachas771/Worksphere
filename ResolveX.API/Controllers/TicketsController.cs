@@ -62,4 +62,69 @@ public class TicketsController : ControllerBase
     {
         return Ok(await _ticketService.GetByIdAsync(id));
     }
+        /// <summary>Active staff of the ticket's department who can be assigned to it.</summary>
+    [HttpGet("{id:int}/assignable-staff")]
+    [Authorize(Roles = Roles.SupportStaff)]
+    [ProducesResponseType(typeof(IReadOnlyList<StaffMemberDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAssignableStaff(int id)
+    {
+        return Ok(await _ticketService.GetAssignableStaffAsync(id));
+    }
+
+    /// <summary>Assigns (or reassigns) the ticket to a staff member of its department.</summary>
+    [HttpPost("{id:int}/assign")]
+    [Authorize(Roles = Roles.SupportStaff)]
+    [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Assign(int id, [FromBody] AssignTicketDto request)
+    {
+        return Ok(await _ticketService.AssignAsync(id, request));
+    }
+
+    /// <summary>The caller takes an unassigned ticket of their department.</summary>
+    [HttpPost("{id:int}/accept")]
+    [Authorize(Roles = Roles.SupportStaff)]
+    [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Accept(int id)
+    {
+        return Ok(await _ticketService.AcceptAsync(id));
+    }
+
+    /// <summary>Sets InProgress, OnHold (notes required) or Resolved (resolutionNotes required).</summary>
+    [HttpPut("{id:int}/status")]
+    [Authorize(Roles = Roles.SupportStaff)]
+    [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateTicketStatusDto request)
+    {
+        return Ok(await _ticketService.UpdateStatusAsync(id, request));
+    }
+
+    /// <summary>Closes a resolved ticket. Allowed for its creator and for staff who manage it.</summary>
+    [HttpPost("{id:int}/close")]
+    [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Close(int id)
+    {
+        return Ok(await _ticketService.CloseAsync(id));
+    }
+
+    /// <summary>Reopens a ticket. The creator: resolved tickets within 7 days. Staff: resolved or closed.</summary>
+    [HttpPost("{id:int}/reopen")]
+    [ProducesResponseType(typeof(TicketDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Reopen(int id, [FromBody] ReopenTicketDto request)
+    {
+        return Ok(await _ticketService.ReopenAsync(id, request));
+    }
 }

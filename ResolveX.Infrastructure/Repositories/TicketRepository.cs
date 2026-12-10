@@ -55,7 +55,28 @@ public class TicketRepository : ITicketRepository
             .Include(t => t.AssignedTo)
             .FirstOrDefaultAsync(t => t.Id == id);
     }
+    
+        public async Task<Ticket?> GetByIdForUpdateAsync(int id)
+    {
+        // No AsNoTracking: EF watches this object so SaveChanges writes only what changed.
+        return await _context.Tickets
+            .Include(t => t.Department)
+            .Include(t => t.AssignedTo)
+            .FirstOrDefaultAsync(t => t.Id == id);
+    }
 
+    public async Task UpdateAsync(Ticket ticket, IEnumerable<TicketHistory> history)
+    {
+        foreach (var entry in history)
+        {
+            entry.TicketId = ticket.Id;
+            _context.TicketHistories.Add(entry);
+        }
+
+        // One SaveChanges runs as one database transaction: the ticket change and its
+        // history rows are saved together or not at all.
+        await _context.SaveChangesAsync();
+    }
     public async Task<(List<Ticket> Items, int TotalCount)> GetPagedAsync(TicketFilter filter)
     {
         var query = _context.Tickets

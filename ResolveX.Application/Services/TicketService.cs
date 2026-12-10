@@ -9,8 +9,7 @@ using ResolveX.Core.Interfaces;
 using ResolveX.Core.Models;
 
 namespace ResolveX.Application.Services;
-
-public class TicketService : ITicketService
+public partial class TicketService : ITicketService
 {
     private static readonly HashSet<string> AllowedSortFields = new(StringComparer.OrdinalIgnoreCase)
     {

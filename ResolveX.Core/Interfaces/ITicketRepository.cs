@@ -5,12 +5,16 @@ namespace ResolveX.Core.Interfaces;
 
 public interface ITicketRepository
 {
-    /// <summary>Saves a new ticket, gives it its ticket number and writes its first history entries (one transaction).</summary>
     Task AddAsync(Ticket ticket, IEnumerable<TicketHistory> history);
 
-    /// <summary>Loads a ticket with category, department, creator and assignee (read-only).</summary>
+    /// <summary>Read-only ticket with category, department, creator and assignee.</summary>
     Task<Ticket?> GetByIdWithDetailsAsync(int id);
 
-    /// <summary>One page of tickets plus the total number of matches.</summary>
+    /// <summary>Tracked ticket (department and assignee loaded) for changing.</summary>
+    Task<Ticket?> GetByIdForUpdateAsync(int id);
+
+    /// <summary>Saves the changes made to a tracked ticket together with its new history entries.</summary>
+    Task UpdateAsync(Ticket ticket, IEnumerable<TicketHistory> history);
+
     Task<(List<Ticket> Items, int TotalCount)> GetPagedAsync(TicketFilter filter);
 }
