@@ -16,11 +16,12 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(t => t.Priority).HasConversion<string>().HasMaxLength(20);
         builder.Property(t => t.Status).HasConversion<string>().HasMaxLength(30);
 
-        // Indexes speed up the filters we will use on ticket lists and dashboards.
+        // Indexes speed up the filters we use on ticket lists, dashboards and the SLA check.
         builder.HasIndex(t => t.TicketNumber).IsUnique();
         builder.HasIndex(t => t.Status);
         builder.HasIndex(t => t.CreatedAt);
         builder.HasIndex(t => t.DueDate);
+        builder.HasIndex(t => t.ResponseDueDate);
         builder.HasIndex(t => new { t.DepartmentId, t.Status });
 
         builder.HasOne(t => t.Category)

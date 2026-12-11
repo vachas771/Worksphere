@@ -34,12 +34,29 @@ public class Ticket
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>SLA resolution deadline.</summary>
     public DateTime? DueDate { get; set; }
     public DateTime? ResolvedAt { get; set; }
     public string? ResolutionNotes { get; set; }
+
+    // ----- SLA tracking (Phase 10) -----
+
+    /// <summary>SLA deadline for the first staff response.</summary>
+    public DateTime? ResponseDueDate { get; set; }
+
+    /// <summary>When staff first responded (null = not yet).</summary>
+    public DateTime? FirstRespondedAt { get; set; }
+
+    /// <summary>When the response deadline was found breached (null = not breached). Set once.</summary>
+    public DateTime? ResponseBreachedAt { get; set; }
+
+    /// <summary>When the resolution deadline was found breached (null = not breached). Set once.</summary>
+    public DateTime? ResolutionBreachedAt { get; set; }
 
     public ICollection<Comment> Comments { get; set; } = new List<Comment>();
     public ICollection<TicketHistory> History { get; set; } = new List<TicketHistory>();
     public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
     public Feedback? Feedback { get; set; }
+    public bool? SlaBreached { get; set; }
 }

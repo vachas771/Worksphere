@@ -33,4 +33,6 @@ public class TicketListQueryDto
 
     [Range(1, 100)]
     public int PageSize { get; set; } = 10;
+    /// <summary>true = only tickets that breached an SLA, false = only tickets that did not.</summary>
+    public bool? SlaBreached { get; set; }
 }

@@ -18,6 +18,10 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
 
+        services.AddScoped<ISlaPolicyService, SlaPolicyService>();
+        services.AddScoped<ISlaEscalationService, SlaEscalationService>();
+        services.AddScoped<INotificationService, NotificationService>();
+
         return services;
     }
 }

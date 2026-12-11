@@ -16,6 +16,7 @@ public class TicketFilter
     public int? DepartmentId { get; set; }
     public string? AssignedToUserId { get; set; }
     public string? Search { get; set; }
+    public bool? SlaBreached { get; set; }
 
     // ----- Sorting and paging -----
     public string SortBy { get; set; } = "createdAt";

@@ -63,6 +63,8 @@ public static class DependencyInjection
         // ----- Infrastructure-level services (they need Identity) -----
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
 
         return services;
     }

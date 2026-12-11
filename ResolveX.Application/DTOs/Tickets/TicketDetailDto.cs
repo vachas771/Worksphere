@@ -30,4 +30,8 @@ public class TicketDetailDto
     public DateTime? DueDate { get; set; }
     public DateTime? ResolvedAt { get; set; }
     public string? ResolutionNotes { get; set; }
+    public DateTime? ResponseDueDate { get; set; }
+    public DateTime? FirstRespondedAt { get; set; }
+    public DateTime? ResponseBreachedAt { get; set; }
+    public DateTime? ResolutionBreachedAt { get; set; }
 }

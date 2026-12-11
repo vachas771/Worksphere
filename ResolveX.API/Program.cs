@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
 using Microsoft.OpenApi.Models;
+using ResolveX.API.BackgroundServices;
 using ResolveX.API.Extensions;
 using ResolveX.API.Middleware;
 using ResolveX.Infrastructure;
 using ResolveX.Infrastructure.Data;
 using ResolveX.Infrastructure.Settings;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +25,6 @@ if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.Le
         "Set it with: dotnet user-secrets set \"JwtSettings:SecretKey\" \"...\"");
 }
 
-// ---------- 2. Register services (Dependency Injection container) ----------
 var storageSettings = builder.Configuration.GetSection("FileStorage").Get<FileStorageSettings>()
     ?? new FileStorageSettings();
 
@@ -35,9 +34,15 @@ if (!Path.IsPathRooted(storageSettings.RootPath))
     storageSettings.RootPath = Path.Combine(builder.Environment.ContentRootPath, storageSettings.RootPath);
 }
 
+var slaSettings = builder.Configuration.GetSection("Sla").Get<SlaSettings>() ?? new SlaSettings();
+
+// ---------- 2. Register services (Dependency Injection container) ----------
 builder.Services.AddInfrastructure(connectionString, jwtSettings, storageSettings);
 builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
+
+builder.Services.AddSingleton(slaSettings);
+builder.Services.AddHostedService<SlaEscalationWorker>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -102,6 +107,7 @@ using (var scope = app.Services.CreateScope())
     }
 
     await DefaultDataSeeder.SeedAsync(scope.ServiceProvider);
+    await SlaPolicySeeder.SeedAsync(scope.ServiceProvider);
 }
 
 // ---------- 4. Configure the HTTP request pipeline (middleware) ----------

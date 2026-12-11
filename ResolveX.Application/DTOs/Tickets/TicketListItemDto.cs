@@ -16,4 +16,7 @@ public class TicketListItemDto
     public string? AssignedToName { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? DueDate { get; set; }
+
+    public DateTime? ResponseDueDate { get; set; }
+    public bool SlaBreached { get; set; }
 }

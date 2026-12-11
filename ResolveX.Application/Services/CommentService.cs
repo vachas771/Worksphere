@@ -11,15 +11,18 @@ public class CommentService : ICommentService
 {
     private readonly ITicketAccessService _access;
     private readonly ICommentRepository _comments;
+    private readonly ITicketRepository _tickets;
     private readonly ICurrentUserService _currentUser;
 
     public CommentService(
         ITicketAccessService access,
         ICommentRepository comments,
+        ITicketRepository tickets,
         ICurrentUserService currentUser)
     {
         _access = access;
         _comments = comments;
+        _tickets = tickets;
         _currentUser = currentUser;
     }
 
@@ -32,7 +35,9 @@ public class CommentService : ICommentService
             throw new ConflictException("This ticket is closed. Reopen it to add comments.");
         }
 
-        if (request.IsInternal && !await _access.CanManageAsync(ticket))
+        var canManage = await _access.CanManageAsync(ticket);
+
+        if (request.IsInternal && !canManage)
         {
             throw new ForbiddenException("Only support staff can add internal notes.");
         }
@@ -61,6 +66,12 @@ public class CommentService : ICommentService
         }
 
         await _comments.AddAsync(comment, history);
+
+        // A public reply from staff (not the requester) is the "first response" for the SLA.
+        if (!request.IsInternal && canManage && ticket.CreatedByUserId != userId)
+        {
+            await _tickets.MarkFirstRespondedAsync(ticket.Id, comment.CreatedAt);
+        }
 
         var saved = await _comments.GetByIdWithAuthorAsync(comment.Id)
             ?? throw new NotFoundException("The comment could not be loaded after saving.");

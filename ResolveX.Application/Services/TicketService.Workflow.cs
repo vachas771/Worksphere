@@ -105,6 +105,7 @@ public partial class TicketService
 
         ticket.Status = target;
         ticket.UpdatedAt = now;
+        ticket.FirstRespondedAt ??= now;   // changing the status counts as the first response
 
         string? historyNotes = request.Notes?.Trim();
 
@@ -185,6 +186,14 @@ public partial class TicketService
         var oldStatus = ticket.Status;
         ticket.Status = TicketStatus.Reopened;
         ticket.ResolvedAt = null;
+        // A reopened ticket gets a fresh resolution deadline (the response target is not repeated).
+        var targets = await _sla.GetTargetsAsync(ticket.Priority, DateTime.UtcNow);
+        if (targets is not null)
+        {
+            ticket.DueDate = targets.ResolutionDueUtc;
+        }
+
+        ticket.ResolutionBreachedAt = null;
         ticket.UpdatedAt = DateTime.UtcNow;
 
         var history = new List<TicketHistory>
@@ -288,6 +297,7 @@ public partial class TicketService
         }
 
         ticket.AssignedToUserId = assignee.Id;
+        ticket.FirstRespondedAt ??= DateTime.UtcNow;   // assigning or accepting counts as the first response
         ticket.UpdatedAt = DateTime.UtcNow;
 
         return await SaveAndReloadAsync(ticket, history);

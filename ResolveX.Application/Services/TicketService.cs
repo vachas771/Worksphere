@@ -9,6 +9,7 @@ using ResolveX.Core.Interfaces;
 using ResolveX.Core.Models;
 
 namespace ResolveX.Application.Services;
+
 public partial class TicketService : ITicketService
 {
     private static readonly HashSet<string> AllowedSortFields = new(StringComparer.OrdinalIgnoreCase)
@@ -20,17 +21,20 @@ public partial class TicketService : ITicketService
     private readonly ICategoryRepository _categories;
     private readonly IUserRepository _users;
     private readonly ICurrentUserService _currentUser;
+    private readonly ISlaPolicyService _sla;
 
     public TicketService(
         ITicketRepository tickets,
         ICategoryRepository categories,
         IUserRepository users,
-        ICurrentUserService currentUser)
+        ICurrentUserService currentUser,
+        ISlaPolicyService sla)
     {
         _tickets = tickets;
         _categories = categories;
         _users = users;
         _currentUser = currentUser;
+        _sla = sla;
     }
 
     public async Task<TicketDetailDto> CreateAsync(CreateTicketDto request)
@@ -45,6 +49,11 @@ public partial class TicketService : ITicketService
             throw new BadRequestException("The selected category is not currently available.");
         }
 
+        var now = DateTime.UtcNow;
+
+        // The ticket's priority decides its deadlines.
+        var targets = await _sla.GetTargetsAsync(request.Priority, now);
+
         // Automatic routing: the category decides which department receives the ticket.
         var ticket = new Ticket
         {
@@ -55,7 +64,9 @@ public partial class TicketService : ITicketService
             CreatedByUserId = userId,
             Priority = request.Priority,
             Status = TicketStatus.PendingAssignment,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = now,
+            ResponseDueDate = targets?.ResponseDueUtc,
+            DueDate = targets?.ResolutionDueUtc
         };
 
         var history = new List<TicketHistory>
@@ -145,6 +156,7 @@ public partial class TicketService : ITicketService
             DepartmentId = query.DepartmentId,
             AssignedToUserId = query.AssignedToUserId,
             Search = query.Search,
+            SlaBreached = query.SlaBreached,
             SortBy = query.SortBy,
             Descending = !string.Equals(query.SortDirection, "asc", StringComparison.OrdinalIgnoreCase),
             Page = query.Page,
@@ -203,7 +215,9 @@ public partial class TicketService : ITicketService
         CreatedByName = t.CreatedBy.FullName,
         AssignedToName = t.AssignedTo?.FullName,
         CreatedAt = t.CreatedAt,
-        DueDate = t.DueDate
+        DueDate = t.DueDate,
+        ResponseDueDate = t.ResponseDueDate,
+        SlaBreached = t.ResponseBreachedAt != null || t.ResolutionBreachedAt != null
     };
 
     private static TicketDetailDto ToDetailDto(Ticket t) => new()
@@ -226,6 +240,10 @@ public partial class TicketService : ITicketService
         UpdatedAt = t.UpdatedAt,
         DueDate = t.DueDate,
         ResolvedAt = t.ResolvedAt,
-        ResolutionNotes = t.ResolutionNotes
+        ResolutionNotes = t.ResolutionNotes,
+        ResponseDueDate = t.ResponseDueDate,
+        FirstRespondedAt = t.FirstRespondedAt,
+        ResponseBreachedAt = t.ResponseBreachedAt,
+        ResolutionBreachedAt = t.ResolutionBreachedAt
     };
 }

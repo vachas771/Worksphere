@@ -79,4 +79,14 @@ public class UserRepository : IUserRepository
             .OrderBy(u => u.FullName)
             .ToList();
     }
+    public async Task<List<string>> GetActiveUserIdsInRoleAsync(string roleName)
+    {
+        return await (
+            from u in _context.Users.AsNoTracking()
+            where u.IsActive
+            join ur in _context.UserRoles on u.Id equals ur.UserId
+            join r in _context.Roles on ur.RoleId equals r.Id
+            where r.Name == roleName
+            select u.Id).Distinct().ToListAsync();
+    }
 }

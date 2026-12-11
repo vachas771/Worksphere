@@ -478,6 +478,89 @@ namespace ResolveX.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ResolveX.Core.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("TicketId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketId");
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAt");
+
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("ResolveX.Core.Entities.SlaPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("ResolutionMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ResponseMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Priority")
+                        .IsUnique();
+
+                    b.ToTable("SlaPolicies", t =>
+                        {
+                            t.HasCheckConstraint("CK_SlaPolicy_ResolutionMinutes", "`ResolutionMinutes` >= `ResponseMinutes`");
+
+                            t.HasCheckConstraint("CK_SlaPolicy_ResponseMinutes", "`ResponseMinutes` > 0");
+                        });
+                });
+
             modelBuilder.Entity("ResolveX.Core.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
@@ -513,10 +596,16 @@ namespace ResolveX.Infrastructure.Migrations
                     b.Property<DateTime?>("DueDate")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<DateTime?>("FirstRespondedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime?>("ResolutionBreachedAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("ResolutionNotes")
                         .HasMaxLength(4000)
@@ -524,6 +613,15 @@ namespace ResolveX.Infrastructure.Migrations
 
                     b.Property<DateTime?>("ResolvedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("ResponseBreachedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("ResponseDueDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool?>("SlaBreached")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -556,6 +654,8 @@ namespace ResolveX.Infrastructure.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("DueDate");
+
+                    b.HasIndex("ResponseDueDate");
 
                     b.HasIndex("Status");
 
@@ -748,6 +848,24 @@ namespace ResolveX.Infrastructure.Migrations
                     b.Navigation("SubmittedBy");
 
                     b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("ResolveX.Core.Entities.Notification", b =>
+                {
+                    b.HasOne("ResolveX.Core.Entities.Ticket", "Ticket")
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ResolveX.Core.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ResolveX.Core.Entities.Ticket", b =>

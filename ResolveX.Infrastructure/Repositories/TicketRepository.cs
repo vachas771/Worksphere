@@ -129,7 +129,14 @@ public class TicketRepository : ITicketRepository
             var search = filter.Search.Trim();
             query = query.Where(t => t.Title.Contains(search) || t.TicketNumber.Contains(search));
         }
-
+                if (filter.SlaBreached == true)
+        {
+            query = query.Where(t => t.ResponseBreachedAt != null || t.ResolutionBreachedAt != null);
+        }
+        else if (filter.SlaBreached == false)
+        {
+            query = query.Where(t => t.ResponseBreachedAt == null && t.ResolutionBreachedAt == null);
+        }
         var totalCount = await query.CountAsync();
 
         var items = await ApplySorting(query, filter)
@@ -165,5 +172,35 @@ public class TicketRepository : ITicketRepository
             .Where(h => h.TicketId == ticketId)
             .OrderBy(h => h.CreatedAt).ThenBy(h => h.Id)
             .ToListAsync();
+    }
+    public async Task<List<Ticket>> GetEscalationCandidatesAsync(DateTime nowUtc)
+    {
+        // Tracked on purpose: the escalation service sets the "breached" flags on these objects.
+        return await _context.Tickets
+            .Where(t => t.Status != TicketStatus.Resolved && t.Status != TicketStatus.Closed)
+            .Where(t =>
+                (t.ResponseBreachedAt == null && t.FirstRespondedAt == null
+                    && t.ResponseDueDate != null && t.ResponseDueDate < nowUtc)
+                ||
+                (t.ResolutionBreachedAt == null
+                    && t.DueDate != null && t.DueDate < nowUtc))
+            .ToListAsync();
+    }
+
+    public async Task SaveEscalationAsync(IEnumerable<Notification> notifications)
+    {
+        _context.Notifications.AddRange(notifications);
+
+        // One SaveChanges = one transaction: the breach flags on the tracked tickets and the
+        // notifications are saved together, so a breach is never flagged without being notified.
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task MarkFirstRespondedAsync(int ticketId, DateTime whenUtc)
+    {
+        // A single UPDATE that only touches a ticket with no response yet (safe if two people respond at once).
+        await _context.Tickets
+            .Where(t => t.Id == ticketId && t.FirstRespondedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.FirstRespondedAt, (DateTime?)whenUtc));
     }
 }
