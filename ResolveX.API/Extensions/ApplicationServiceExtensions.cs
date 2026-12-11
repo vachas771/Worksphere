@@ -22,6 +22,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISlaEscalationService, SlaEscalationService>();
         services.AddScoped<INotificationService, NotificationService>();
 
+        services.AddScoped<IDashboardService, DashboardService>();
+
         return services;
     }
 }
