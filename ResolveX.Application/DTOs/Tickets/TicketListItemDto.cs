@@ -19,4 +19,6 @@ public class TicketListItemDto
 
     public DateTime? ResponseDueDate { get; set; }
     public bool SlaBreached { get; set; }
+
+    public string? AssetTag { get; set; }
 }

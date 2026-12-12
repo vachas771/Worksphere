@@ -34,4 +34,8 @@ public class TicketDetailDto
     public DateTime? FirstRespondedAt { get; set; }
     public DateTime? ResponseBreachedAt { get; set; }
     public DateTime? ResolutionBreachedAt { get; set; }
+
+    public int? AssetId { get; set; }
+    public string? AssetTag { get; set; }
+    public string? AssetName { get; set; }
 }

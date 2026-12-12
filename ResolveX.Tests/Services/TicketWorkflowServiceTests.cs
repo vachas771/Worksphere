@@ -20,9 +20,9 @@ public class TicketWorkflowServiceTests
     private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
     private readonly ISlaPolicyService _sla = Substitute.For<ISlaPolicyService>();
     private readonly ITicketAccessService _access = Substitute.For<ITicketAccessService>();
-
+    private readonly IAssetRepository _assets = Substitute.For<IAssetRepository>();
     private TicketService CreateService() =>
-        new(_tickets, _categories, _users, _currentUser, _sla, _access);
+        new(_tickets, _categories, _users, _currentUser, _sla, _access, _assets);
 
     private Ticket Arrange(Ticket ticket, string userId, bool canManage)
     {

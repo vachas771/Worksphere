@@ -10,5 +10,8 @@ public static class Roles
     /// <summary>Comma-separated list: [Authorize(Roles = Roles.SupportStaff)] allows ANY of these.</summary>
     public const string SupportStaff = ITSupport + "," + HRAdmin + "," + SuperAdmin;
 
+    /// <summary>Who keeps the asset registry.</summary>
+    public const string AssetManagers = ITSupport + "," + SuperAdmin;
+
     public static readonly string[] All = { Employee, ITSupport, HRAdmin, SuperAdmin };
 }

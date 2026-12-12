@@ -23,6 +23,7 @@ public partial class TicketService : ITicketService
     private readonly ICurrentUserService _currentUser;
     private readonly ISlaPolicyService _sla;
     private readonly ITicketAccessService _access;
+    private readonly IAssetRepository _assets;
 
     public TicketService(
         ITicketRepository tickets,
@@ -30,7 +31,8 @@ public partial class TicketService : ITicketService
         IUserRepository users,
         ICurrentUserService currentUser,
         ISlaPolicyService sla,
-        ITicketAccessService access)
+        ITicketAccessService access,
+        IAssetRepository assets)
     {
         _tickets = tickets;
         _categories = categories;
@@ -38,6 +40,7 @@ public partial class TicketService : ITicketService
         _currentUser = currentUser;
         _sla = sla;
         _access = access;
+        _assets = assets;
     }
 
     public async Task<TicketDetailDto> CreateAsync(CreateTicketDto request)
@@ -52,6 +55,26 @@ public partial class TicketService : ITicketService
             throw new BadRequestException("The selected category is not currently available.");
         }
 
+        // An asset can only be linked by the person it is assigned to.
+        int? assetId = null;
+        if (request.AssetId.HasValue)
+        {
+            var asset = await _assets.GetByIdAsync(request.AssetId.Value)
+                ?? throw new BadRequestException("The selected asset does not exist.");
+
+            if (asset.AssignedToUserId != userId)
+            {
+                throw new BadRequestException("You can only report a problem with an asset that is assigned to you.");
+            }
+
+            if (asset.Status == AssetStatus.Retired)
+            {
+                throw new BadRequestException("The selected asset is retired.");
+            }
+
+            assetId = asset.Id;
+        }
+
         var now = DateTime.UtcNow;
 
         // The ticket's priority decides its deadlines.
@@ -64,6 +87,7 @@ public partial class TicketService : ITicketService
             Description = request.Description.Trim(),
             CategoryId = category.Id,
             DepartmentId = category.DepartmentId,
+            AssetId = assetId,
             CreatedByUserId = userId,
             Priority = request.Priority,
             Status = TicketStatus.PendingAssignment,
@@ -158,6 +182,7 @@ public partial class TicketService : ITicketService
             CategoryId = query.CategoryId,
             DepartmentId = query.DepartmentId,
             AssignedToUserId = query.AssignedToUserId,
+            AssetId = query.AssetId,
             Search = query.Search,
             SlaBreached = query.SlaBreached,
             SortBy = query.SortBy,
@@ -200,6 +225,7 @@ public partial class TicketService : ITicketService
         Status = t.Status,
         CreatedByName = t.CreatedBy.FullName,
         AssignedToName = t.AssignedTo?.FullName,
+        AssetTag = t.Asset?.AssetTag,
         CreatedAt = t.CreatedAt,
         DueDate = t.DueDate,
         ResponseDueDate = t.ResponseDueDate,
@@ -222,6 +248,9 @@ public partial class TicketService : ITicketService
         CreatedByName = t.CreatedBy.FullName,
         AssignedToUserId = t.AssignedToUserId,
         AssignedToName = t.AssignedTo?.FullName,
+        AssetId = t.AssetId,
+        AssetTag = t.Asset?.AssetTag,
+        AssetName = t.Asset?.Name,
         CreatedAt = t.CreatedAt,
         UpdatedAt = t.UpdatedAt,
         DueDate = t.DueDate,

@@ -52,11 +52,12 @@ public class TicketRepository : ITicketRepository
             .Include(t => t.Category)
             .Include(t => t.Department)
             .Include(t => t.CreatedBy)
+            .Include(t => t.Asset)
             .Include(t => t.AssignedTo)
             .FirstOrDefaultAsync(t => t.Id == id);
     }
     
-        public async Task<Ticket?> GetByIdForUpdateAsync(int id)
+    public async Task<Ticket?> GetByIdForUpdateAsync(int id)
     {
         // No AsNoTracking: EF watches this object so SaveChanges writes only what changed.
         return await _context.Tickets
@@ -84,6 +85,7 @@ public class TicketRepository : ITicketRepository
             .Include(t => t.Category)
             .Include(t => t.Department)
             .Include(t => t.CreatedBy)
+            .Include(t => t.Asset)
             .Include(t => t.AssignedTo)
             .AsQueryable();
 
@@ -129,9 +131,13 @@ public class TicketRepository : ITicketRepository
             var search = filter.Search.Trim();
             query = query.Where(t => t.Title.Contains(search) || t.TicketNumber.Contains(search));
         }
-                if (filter.SlaBreached == true)
+        if (filter.SlaBreached == true)
         {
             query = query.Where(t => t.ResponseBreachedAt != null || t.ResolutionBreachedAt != null);
+        }
+        if (filter.AssetId.HasValue)
+        {
+            query = query.Where(t => t.AssetId == filter.AssetId.Value);
         }
         else if (filter.SlaBreached == false)
         {

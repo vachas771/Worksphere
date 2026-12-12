@@ -18,4 +18,6 @@ public class CreateTicketDto
 
     [EnumDataType(typeof(TicketPriority))]
     public TicketPriority Priority { get; set; } = TicketPriority.Medium;
+    /// <summary>Optional: one of your own assets that the problem is about (see GET /api/assets/my).</summary>
+    public int? AssetId { get; set; }
 }

@@ -98,6 +98,22 @@ Status workflow: `Created -> PendingAssignment -> Assigned -> InProgress -> (OnH
 | GET | `/api/tickets/{ticketId}/feedback` | | 200 | 403, 404 |
 | POST | `/api/tickets/{ticketId}/feedback` `{ rating (1-5), comments }` | requester only, resolved or closed ticket, once | 201 | 400, 403, 409 |
 
+**Assets** (registry: ITSupport and SuperAdmin; `/my` and single reads: see notes)
+
+| Method | URL | Who | Success | Other codes |
+|---|---|---|---|---|
+| GET | `/api/assets?search&assetType&status&assignedToUserId&unassigned&page&pageSize` | ITSupport, SuperAdmin | 200 | 403 |
+| GET | `/api/assets/my` | any logged-in (assets assigned to you) | 200 | |
+| GET | `/api/assets/{id}` | asset managers or the assigned user | 200 | 403, 404 |
+| POST | `/api/assets` `{ assetTag, name, assetType, serialNumber, purchaseDate }` | ITSupport, SuperAdmin | 201 | 400, 403, 409 |
+| PUT | `/api/assets/{id}` `{ name, assetType, serialNumber, status, purchaseDate }` | ITSupport, SuperAdmin | 200 | 400, 403, 404, 409 |
+| PUT | `/api/assets/{id}/assignment` `{ "userId": "..." }` (null = return to stock) | ITSupport, SuperAdmin | 200 | 400, 403, 404 |
+| DELETE | `/api/assets/{id}` | SuperAdmin | 204 | 403, 404, 409 |
+
+Asset types: `Laptop, Desktop, Printer, Phone, NetworkDevice, Other`. Statuses: `Active, InRepair, Retired`.
+A ticket can link to an asset with `assetId` (only one assigned to the person creating the ticket, not retired).
+Ticket lists accept `assetId` as a filter.
+
 **SLA and notifications**
 
 | Method | URL | Who | Success | Other codes |

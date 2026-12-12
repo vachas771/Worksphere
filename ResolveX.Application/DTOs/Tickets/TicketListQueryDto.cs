@@ -35,4 +35,7 @@ public class TicketListQueryDto
     public int PageSize { get; set; } = 10;
     /// <summary>true = only tickets that breached an SLA, false = only tickets that did not.</summary>
     public bool? SlaBreached { get; set; }
+
+    /// <summary>Only tickets about this asset.</summary>
+    public int? AssetId { get; set; }
 }
