@@ -31,4 +31,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         // Applies every IEntityTypeConfiguration<T> class in this project.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
     }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        // Every real change to a ticket bumps its version. EF puts the OLD version into the
+        // UPDATE's WHERE clause, so if someone else saved first, no row matches and EF throws
+        // DbUpdateConcurrencyException (the middleware turns that into a 409).
+        foreach (var entry in ChangeTracker.Entries<Ticket>().Where(e => e.State == EntityState.Modified))
+        {
+            entry.Entity.Version++;
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
 }

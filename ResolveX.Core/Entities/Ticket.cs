@@ -59,4 +59,6 @@ public class Ticket
     public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
     public Feedback? Feedback { get; set; }
     public bool? SlaBreached { get; set; }
+    /// <summary>Increases on every change. Used to detect two people editing the same ticket at once.</summary>
+    public int Version { get; set; }
 }

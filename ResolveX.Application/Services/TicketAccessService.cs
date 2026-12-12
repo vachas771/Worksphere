@@ -27,13 +27,17 @@ public class TicketAccessService : ITicketAccessService
         var ticket = await _tickets.GetByIdWithDetailsAsync(ticketId)
             ?? throw new NotFoundException($"Ticket with id {ticketId} was not found.");
 
-        var canView = ticket.CreatedByUserId == _currentUser.UserId || await CanManageAsync(ticket);
-        if (!canView)
+        if (!await CanViewAsync(ticket))
         {
             throw new ForbiddenException("You do not have permission to access this ticket.");
         }
 
         return ticket;
+    }
+
+    public async Task<bool> CanViewAsync(Ticket ticket)
+    {
+        return ticket.CreatedByUserId == _currentUser.UserId || await CanManageAsync(ticket);
     }
 
     public async Task<bool> CanManageAsync(Ticket ticket)

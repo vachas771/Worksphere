@@ -15,6 +15,7 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 
         builder.Property(t => t.Priority).HasConversion<string>().HasMaxLength(20);
         builder.Property(t => t.Status).HasConversion<string>().HasMaxLength(30);
+        builder.Property(t => t.Version).IsConcurrencyToken();
 
         // Indexes speed up the filters we use on ticket lists, dashboards and the SLA check.
         builder.HasIndex(t => t.TicketNumber).IsUnique();

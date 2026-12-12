@@ -17,6 +17,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ITicketAccessService, TicketAccessService>();
         services.AddScoped<ICommentService, CommentService>();
         services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddScoped<IFeedbackService, FeedbackService>();
 
         services.AddScoped<ISlaPolicyService, SlaPolicyService>();
         services.AddScoped<ISlaEscalationService, SlaEscalationService>();

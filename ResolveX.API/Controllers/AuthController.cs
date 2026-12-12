@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ResolveX.Application.DTOs.Auth;
 using ResolveX.Application.Interfaces;
+using Microsoft.AspNetCore.RateLimiting;
+using ResolveX.API.Extensions;
 
 namespace ResolveX.API.Controllers;
 
@@ -15,7 +17,7 @@ public class AuthController : ControllerBase
     {
         _authService = authService;
     }
-
+    [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
     /// <summary>Registers a new employee account. Public.</summary>
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status201Created)]
@@ -31,7 +33,7 @@ public class AuthController : ControllerBase
 
         return StatusCode(StatusCodes.Status201Created, result);
     }
-
+    [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
     /// <summary>Validates credentials and returns a JWT token. Public.</summary>
     [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResultDto), StatusCodes.Status200OK)]

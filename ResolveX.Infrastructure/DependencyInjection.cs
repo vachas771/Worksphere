@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<IFeedbackRepository, FeedbackRepository>();
 
         return services;
     }

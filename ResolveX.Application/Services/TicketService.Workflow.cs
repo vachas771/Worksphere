@@ -213,23 +213,8 @@ public partial class TicketService
             ?? throw new NotFoundException($"Ticket with id {id} was not found.");
     }
 
-    /// <summary>Can this user work on the ticket (assign, change status)?</summary>
-    private async Task<bool> CanManageAsync(Ticket ticket)
-    {
-        var userId = _currentUser.UserId;
-
-        if (_currentUser.IsInRole(Roles.SuperAdmin)) return true;
-        if (ticket.AssignedToUserId == userId) return true;
-
-        if (_currentUser.IsInRole(Roles.ITSupport) || _currentUser.IsInRole(Roles.HRAdmin))
-        {
-            var departmentId = await _users.GetDepartmentIdAsync(userId);
-            return departmentId.HasValue && departmentId.Value == ticket.DepartmentId;
-        }
-
-        return false;
-    }
-
+    
+    
     private async Task EnsureCanManageAsync(Ticket ticket)
     {
         if (!await CanManageAsync(ticket))

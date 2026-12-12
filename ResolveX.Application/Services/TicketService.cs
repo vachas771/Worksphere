@@ -22,19 +22,22 @@ public partial class TicketService : ITicketService
     private readonly IUserRepository _users;
     private readonly ICurrentUserService _currentUser;
     private readonly ISlaPolicyService _sla;
+    private readonly ITicketAccessService _access;
 
     public TicketService(
         ITicketRepository tickets,
         ICategoryRepository categories,
         IUserRepository users,
         ICurrentUserService currentUser,
-        ISlaPolicyService sla)
+        ISlaPolicyService sla,
+        ITicketAccessService access)
     {
         _tickets = tickets;
         _categories = categories;
         _users = users;
         _currentUser = currentUser;
         _sla = sla;
+        _access = access;
     }
 
     public async Task<TicketDetailDto> CreateAsync(CreateTicketDto request)
@@ -184,23 +187,6 @@ public partial class TicketService : ITicketService
 
         // Safe default for anyone else: only their own tickets.
         filter.RestrictToCreatorId = _currentUser.UserId;
-    }
-
-    private async Task<bool> CanViewAsync(Ticket ticket)
-    {
-        var userId = _currentUser.UserId;
-
-        if (_currentUser.IsInRole(Roles.SuperAdmin)) return true;
-        if (ticket.CreatedByUserId == userId) return true;
-        if (ticket.AssignedToUserId == userId) return true;
-
-        if (_currentUser.IsInRole(Roles.ITSupport) || _currentUser.IsInRole(Roles.HRAdmin))
-        {
-            var departmentId = await _users.GetDepartmentIdAsync(userId);
-            return departmentId.HasValue && departmentId.Value == ticket.DepartmentId;
-        }
-
-        return false;
     }
 
     private static TicketListItemDto ToListItemDto(Ticket t) => new()
