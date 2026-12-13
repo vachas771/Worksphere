@@ -6,12 +6,29 @@ public class AuthResultDto
     public IReadOnlyList<string> Errors { get; set; } = Array.Empty<string>();
     public UserInfoDto? User { get; set; }
 
-    /// <summary>JWT access token. Only returned by login.</summary>
+    /// <summary>The JWT access token (send it as "Authorization: Bearer ...").</summary>
     public string? Token { get; set; }
     public DateTime? ExpiresAtUtc { get; set; }
 
-    public static AuthResultDto Success(UserInfoDto user, string? token = null, DateTime? expiresAtUtc = null) =>
-        new() { Succeeded = true, User = user, Token = token, ExpiresAtUtc = expiresAtUtc };
+    /// <summary>Used only to get a new access token from POST /api/auth/refresh.</summary>
+    public string? RefreshToken { get; set; }
+    public DateTime? RefreshTokenExpiresAtUtc { get; set; }
+
+    public static AuthResultDto Success(
+        UserInfoDto user,
+        string? token = null,
+        DateTime? expiresAtUtc = null,
+        string? refreshToken = null,
+        DateTime? refreshTokenExpiresAtUtc = null) =>
+        new()
+        {
+            Succeeded = true,
+            User = user,
+            Token = token,
+            ExpiresAtUtc = expiresAtUtc,
+            RefreshToken = refreshToken,
+            RefreshTokenExpiresAtUtc = refreshTokenExpiresAtUtc
+        };
 
     public static AuthResultDto Failure(IEnumerable<string> errors) =>
         new() { Succeeded = false, Errors = errors.ToList() };

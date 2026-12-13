@@ -9,12 +9,12 @@ namespace ResolveX.Infrastructure.Services;
 public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly ITokenService _tokenService;
+    private readonly ISessionService _sessions;
 
-    public AuthService(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+    public AuthService(UserManager<ApplicationUser> userManager, ISessionService sessions)
     {
         _userManager = userManager;
-        _tokenService = tokenService;
+        _sessions = sessions;
     }
 
     public async Task<AuthResultDto> RegisterAsync(RegisterRequestDto request)
@@ -70,10 +70,8 @@ public class AuthService : IAuthService
 
         await _userManager.ResetAccessFailedCountAsync(user);
 
-        var userInfo = await BuildUserInfoAsync(user);
-        var (token, expiresAtUtc) = _tokenService.GenerateToken(userInfo);
-
-        return AuthResultDto.Success(userInfo, token, expiresAtUtc);
+        // Issues the access token AND the refresh token.
+        return await _sessions.StartSessionAsync(await BuildUserInfoAsync(user));
     }
 
     private async Task<UserInfoDto> BuildUserInfoAsync(ApplicationUser user)

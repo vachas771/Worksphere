@@ -24,6 +24,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<INotificationService, NotificationService>();
 
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<ISessionService, SessionService>();
 
         return services;
     }

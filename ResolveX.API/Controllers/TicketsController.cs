@@ -136,4 +136,17 @@ public class TicketsController : ControllerBase
     {
         return Ok(await _ticketService.GetHistoryAsync(id));
     }
+
+    /// <summary>
+    /// Which actions the caller may take on this ticket now (assign, accept, change status, close,
+    /// reopen, comment, internal note, attach, rate). The server still enforces every rule.
+    /// </summary>
+    [HttpGet("{id:int}/actions")]
+    [ProducesResponseType(typeof(TicketActionsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetActions(int id)
+    {
+        return Ok(await _ticketService.GetActionsAsync(id));
+    }
 }

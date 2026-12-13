@@ -27,4 +27,7 @@ public interface ITicketRepository
 
     /// <summary>Records the first staff response, only if none was recorded before.</summary>
     Task MarkFirstRespondedAsync(int ticketId, DateTime whenUtc);
+
+    /// <summary>Has the requester already rated this ticket?</summary>
+    Task<bool> HasFeedbackAsync(int ticketId);
 }

@@ -209,4 +209,9 @@ public class TicketRepository : ITicketRepository
             .Where(t => t.Id == ticketId && t.FirstRespondedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.FirstRespondedAt, (DateTime?)whenUtc));
     }
+
+    public async Task<bool> HasFeedbackAsync(int ticketId)
+    {
+        return await _context.Feedbacks.AnyAsync(f => f.TicketId == ticketId);
+    }
 }

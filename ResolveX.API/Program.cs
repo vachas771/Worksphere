@@ -50,6 +50,7 @@ builder.Services.AddInfrastructure(connectionString, jwtSettings, storageSetting
 builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
 builder.Services.AddApiRateLimiting(builder.Configuration);
+builder.Services.AddFrontendCors(builder.Configuration, builder.Environment);
 
 builder.Services.AddSingleton(slaSettings);
 builder.Services.AddHostedService<SlaEscalationWorker>();
@@ -178,6 +179,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseCors(CorsExtensions.PolicyName); 
 
 app.UseAuthentication();    // who is calling? (reads and checks the token)
 app.UseRateLimiter();       // after authentication, so limits can be per user
