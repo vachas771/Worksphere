@@ -65,3 +65,10 @@ dotnet test ResolveX.Tests/ResolveX.Tests.csproj
 ```
 
 Internal project names and namespaces remain `ResolveX.*` where they are established application identifiers.
+
+## Development status
+
+- Completed: authentication, registration, JWT authorization, departments, categories, tickets, comments,
+  history, ticket actions, dashboards, SLA, notifications and health endpoints
+- Pending: frontend forgot-password implementation has no matching backend password-reset endpoint yet
+- Pending: AI assistant HTTP endpoint is not implemented
