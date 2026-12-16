@@ -1,4 +1,6 @@
-# ResolveX Backend
+# WorkSphere
+
+### An Intelligent Employee Service Management Platform
 
 Employee IT Support and Workplace Issue Management System: ASP.NET Core 8 Web API with
 Entity Framework Core 8, MySQL, ASP.NET Core Identity and JWT.
@@ -43,3 +45,16 @@ In production use environment variables instead of user secrets
 ## Test it
 
 `dotnet test` runs the unit tests. See `docs/API-Reference.md` for every endpoint and the Postman guide.
+
+## WorkSphere local integration
+
+- Frontend development origin: `http://localhost:4200`
+- Backend HTTP origin: `http://localhost:5180`
+- Swagger: `http://localhost:5180/swagger`
+- Health: `GET /api/health`
+- Database health: `GET /api/health/database`
+
+The Angular development environment sends authentication requests to `/api/auth/*` on port 5180.
+JWT access tokens are attached by the Angular interceptor.
+Active departments are available for registration.
+The backend remains responsible for authentication, authorization and role enforcement.

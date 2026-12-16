@@ -1,4 +1,4 @@
-# ResolveX API Reference
+# WorkSphere API Reference
 
 Base URL (development): `http://localhost:5180`. Interactive docs: `/swagger`.
 
@@ -140,7 +140,7 @@ Ticket lists accept `assetId` as a filter.
 
 ## Testing every API in Postman
 
-1. **Environment:** create an environment `ResolveX Local` with variable `baseUrl` = `http://localhost:5180`. Use `{{baseUrl}}/api/...` in every URL.
+1. **Environment:** create an environment `WorkSphere Local` with variable `baseUrl` = `http://localhost:5180`. Use `{{baseUrl}}/api/...` in every URL.
 2. **Import everything at once:** Postman -> Import -> paste `{{baseUrl}}/swagger/v1/swagger.json`. Postman creates a request for every endpoint with its body shape.
 3. **Tokens:** log in as each user (admin, employee, support) and keep one variable per user (`adminToken`, `employeeToken`, `supportToken`). Put this in the login request's *Tests/Scripts -> Post-response* tab:
    `pm.environment.set("employeeToken", pm.response.json().token);`

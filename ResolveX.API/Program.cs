@@ -95,10 +95,10 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "ResolveX API",
+        Title = "WorkSphere API",
         Version = "v1",
         Description =
-            "Employee IT Support and Workplace Issue Management System.\n\n" +
+            "An Intelligent Employee Service Management Platform.\n\n" +
             "**Authentication:** call `POST /api/auth/login`, copy the `token` from the response, click " +
             "**Authorize** and paste it. Tokens last 60 minutes.\n\n" +
             "**Roles:** Employee, ITSupport, HRAdmin, SuperAdmin. Each endpoint lists who may call it.\n\n" +

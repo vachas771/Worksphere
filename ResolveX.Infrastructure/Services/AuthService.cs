@@ -26,6 +26,7 @@ public class AuthService : IAuthService
             UserName = email,
             Email = email,
             FullName = request.FullName.Trim(),
+            DepartmentId = request.DepartmentId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
@@ -83,6 +84,8 @@ public class AuthService : IAuthService
             Id = user.Id,
             FullName = user.FullName,
             Email = user.Email ?? string.Empty,
+            DepartmentId = user.DepartmentId,
+            DepartmentName = user.Department?.Name,
             Roles = roles.ToList()
         };
     }

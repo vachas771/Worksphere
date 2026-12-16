@@ -19,6 +19,7 @@ public class DepartmentsController : ControllerBase
     }
 
     /// <summary>Lists departments. Only a Super Admin can include inactive ones.</summary>
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<DepartmentDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll([FromQuery] bool includeInactive = false)

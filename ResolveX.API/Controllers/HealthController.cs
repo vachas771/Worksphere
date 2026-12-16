@@ -25,7 +25,7 @@ public class HealthController : ControllerBase
         return Ok(new
         {
             status = "Healthy",
-            service = "ResolveX API",
+            service = "WorkSphere API",
             timestampUtc = DateTime.UtcNow
         });
     }

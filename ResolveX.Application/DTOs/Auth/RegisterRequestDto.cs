@@ -20,4 +20,7 @@ public class RegisterRequestDto
     [Required]
     [Compare(nameof(Password), ErrorMessage = "Password and confirmation do not match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Range(1, int.MaxValue, ErrorMessage = "DepartmentId must be a valid department.")]
+    public int? DepartmentId { get; set; }
 }

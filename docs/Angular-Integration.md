@@ -1,6 +1,6 @@
 # Angular Integration Guide
 
-How the Angular frontend talks to the ResolveX API. For every endpoint see `API-Reference.md` or Swagger.
+How the Angular frontend talks to the WorkSphere API. For every endpoint see `API-Reference.md` or Swagger.
 
 ## 1. Setup
 

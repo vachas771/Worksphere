@@ -1,6 +1,6 @@
-@ResolveX.API_HostAddress = http://localhost:5180
+@WorkSphere.API_HostAddress = http://localhost:5180
 
-GET {{ResolveX.API_HostAddress}}/weatherforecast/
+GET {{WorkSphere.API_HostAddress}}/api/health
 Accept: application/json
 
 ###
