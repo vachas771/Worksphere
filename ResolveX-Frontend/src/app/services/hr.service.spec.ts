@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { MOCK_USERS } from '../mock-data/mock-users';
 import { defaultHrSort } from '../shared/utils/hr-query';
 import { errorOf, mockApiProviders } from '../testing/test-utils';
@@ -37,6 +37,17 @@ describe('HrService', () => {
     const detail = await firstValueFrom(service.getDetail('TKT-1024'));
     expect(detail.row.requesterName).toBe('Vikram Rao');
     expect(detail.agents.map((a) => a.fullName)).toContain('Sunita Rao');
+  });
+
+  it('loads assignable HR agents scoped to the ticket for its detail', async () => {
+    const tickets = TestBed.inject(TicketService);
+    const agents = [{ id: 'database-user-id', fullName: 'Rohan Mehta' }];
+    const getAssignableStaff = spyOn(tickets, 'getAssignableStaff').and.returnValue(of(agents));
+
+    const detail = await firstValueFrom(service.getDetail('TKT-1024'));
+
+    expect(getAssignableStaff).toHaveBeenCalledWith('TKT-1024', 'hr');
+    expect(detail.agents).toEqual(agents);
   });
 
   it('fails for a ticket outside the HR queue', async () => {

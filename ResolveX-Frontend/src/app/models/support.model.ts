@@ -3,7 +3,7 @@ import { TicketComment, TicketHistoryEntry } from './ticket-activity.model';
 import { Ticket, TicketPriority, TicketStatus } from './ticket.model';
 
 export interface SupportAgent {
-  id: number;
+  id: number | string;
   fullName: string;
 }
 

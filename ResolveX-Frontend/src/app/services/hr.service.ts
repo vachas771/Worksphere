@@ -31,7 +31,8 @@ export class HrService {
     return this.rows$().pipe(map((rows) => applyHrQuery(rows, query)));
   }
 
-  getAgents(): Observable<SupportAgent[]> {
+  getAgents(ticketId?: string): Observable<SupportAgent[]> {
+    if (ticketId) return this.tickets.getAssignableStaff(ticketId, 'hr');
     return defer(() => of(this.users.agentsFor('hr'))).pipe(delay(this.latency));
   }
 
@@ -42,7 +43,7 @@ export class HrService {
       this.tickets.getCategories(),
       this.comments.getComments(ticketId, { includeInternal: true }),
       this.tickets.getHistory(ticketId),
-      this.getAgents(),
+      this.getAgents(ticketId),
     ]).pipe(
       map(([ticket, categories, comments, history, agents]) =>
         buildHrTicketDetail(ticket, categories, comments, history, agents, this.directory, Date.now(), this.settings.slaTargets()),

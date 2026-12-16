@@ -88,6 +88,13 @@ Password rules (validated on the server too): at least 8 characters with upper c
 
 `action.route` must be an internal app route. The frontend drops anything else.
 
+## Ticket assignment (implemented)
+
+Ticket details load assignment options from `GET /tickets/{id}/assignable-staff` and submit assignments to
+`POST /tickets/{id}/assign` with `{ "assigneeUserId": "<user id>" }`. The API limits options to active
+`ITSupport`/`HRAdmin` users in the ticket's department; SuperAdmins can manage tickets. IT Support and HR
+details use the same backend flow when ticket HTTP mode is enabled.
+
 ## Planned endpoints
 
 | Area | Endpoints |
@@ -95,7 +102,7 @@ Password rules (validated on the server too): at least 8 characters with upper c
 | Session | `GET /auth/me` (validate the token on startup) |
 | Employee tickets | `GET /tickets?search&status&priority&sortField&sortDirection&page&pageSize`, `POST /tickets` (multipart: fields plus files), `GET /tickets/{id}`, `POST /tickets/{id}/reopen { reason }`, `POST /tickets/{id}/feedback { rating, comment }` |
 | Comments and history | `GET /tickets/{id}/comments`, `POST /tickets/{id}/comments { message, internal }`, `GET /tickets/{id}/history` |
-| IT Support | `GET /support/dashboard`, `GET /support/tickets?scope=queue\|assigned\|history&...`, `GET /support/agents`, `POST /tickets/{id}/assign { agent }`, `POST /tickets/{id}/status { status, note }` |
+| IT Support | `GET /support/dashboard`, `GET /support/tickets?scope=queue\|assigned\|history&...`, `GET /support/agents`, `POST /tickets/{id}/status { status, note }` |
 | HR | `GET /hr/dashboard`, `GET /hr/requests?scope=new\|approvals\|active\|completed&...`, `POST /tickets/{id}/approval { decision, note }` |
 | Admin | `GET /admin/dashboard`, `GET /admin/tickets?...`, `GET/POST/PUT /users`, `POST /users/{id}/active { active }`, `GET/POST/PUT /departments`, `POST /departments/{id}/active`, `GET/POST/PUT /categories`, `POST /categories/{id}/active`, `GET/PUT /settings/sla` |
 | Reports | `GET /reports?from&to` returning **aggregated** numbers (counts, monthly trend, resolution times). Never ship every ticket to the browser. Also return `resolvedAt` per ticket for exports |

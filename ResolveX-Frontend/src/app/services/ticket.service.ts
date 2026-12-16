@@ -68,6 +68,10 @@ interface HttpHistory {
   changedByName: string;
   createdAt: string;
 }
+interface HttpAssignableStaff {
+  id: string;
+  fullName: string;
+}
 
 function httpStatus(value: HttpTicket['status']): TicketStatus {
   const values: Record<HttpTicket['status'], TicketStatus> = {
@@ -304,16 +308,18 @@ export class TicketService {
     return timer(this.latency).pipe(map(() => ({ ...this.findForSupport(id) })));
   }
 
+  getAssignableStaff(ticketId: string, team: 'support' | 'hr'): Observable<SupportAgent[]> {
+    if (ticketsUseHttp()) {
+      return this.api
+        .get<HttpAssignableStaff[]>(`/tickets/${encodeURIComponent(ticketId)}/assignable-staff`)
+        .pipe(map((agents) => agents.map((agent) => ({ id: agent.id, fullName: agent.fullName }))));
+    }
+    return defer(() => of(this.users.agentsFor(team))).pipe(delay(this.latency));
+  }
+
   assignTicket(ticketId: string, agentName: string, actor: User): Observable<Ticket> {
     if (ticketsUseHttp()) {
-      return this.api.get<Array<{ id: string; fullName: string }>>(`/tickets/${encodeURIComponent(ticketId)}/assignable-staff`).pipe(
-        switchMap((agents) => {
-          const agent = agents.find((item) => item.fullName === agentName);
-          if (!agent) throw new Error('Please choose a valid support agent.');
-          return this.api.post<HttpTicket>(`/tickets/${encodeURIComponent(ticketId)}/assign`, { assigneeUserId: agent.id });
-        }),
-        map(mapHttpTicket),
-      );
+      return this.assignOverHttp(ticketId, agentName, 'support');
     }
     return timer(this.latency).pipe(
       map(() => {
@@ -353,6 +359,9 @@ export class TicketService {
   }
 
   assignHrTicket(ticketId: string, agentName: string, actor: User): Observable<Ticket> {
+    if (ticketsUseHttp()) {
+      return this.assignOverHttp(ticketId, agentName, 'hr');
+    }
     return timer(this.latency).pipe(
       map(() => {
         const ticket = this.findForHr(ticketId);
@@ -432,6 +441,19 @@ export class TicketService {
       inprogress: 'in-progress', onhold: 'on-hold', resolved: 'resolved', closed: 'closed', reopened: 'reopened',
     };
     return values[normalized] ?? 'created';
+  }
+
+  private assignOverHttp(ticketId: string, agentName: string, team: 'support' | 'hr'): Observable<Ticket> {
+    return this.getAssignableStaff(ticketId, team).pipe(
+      switchMap((agents) => {
+        const agent = agents.find((item) => item.fullName === agentName);
+        if (!agent) throw new Error('Please choose a valid support agent.');
+        return this.api.post<HttpTicket>(`/tickets/${encodeURIComponent(ticketId)}/assign`, {
+          assigneeUserId: String(agent.id),
+        });
+      }),
+      map(mapHttpTicket),
+    );
   }
 
   // Shared by IT and HR: only the permission verdict and the agent list differ.

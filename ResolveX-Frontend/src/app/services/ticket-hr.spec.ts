@@ -27,6 +27,12 @@ describe('TicketService HR operations', () => {
     service = TestBed.inject(TicketService);
   });
 
+  it('returns the active HR-agent options in mock mode', async () => {
+    const agents = await firstValueFrom(service.getAssignableStaff('TKT-1024', 'hr'));
+    expect(agents.map((agent) => agent.fullName)).toContain('Rohan Mehta');
+    expect(agents.map((agent) => agent.fullName)).not.toContain('Priya Nair');
+  });
+
   const lastHistory = async (id: string) => {
     const history = await firstValueFrom(service.getHistory(id));
     return history[history.length - 1];

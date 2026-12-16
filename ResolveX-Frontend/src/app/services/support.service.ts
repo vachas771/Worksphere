@@ -29,7 +29,8 @@ export class SupportService {
     return this.rows$().pipe(map((rows) => applySupportQuery(rows, query, agentName)));
   }
 
-  getAgents(): Observable<SupportAgent[]> {
+  getAgents(ticketId?: string): Observable<SupportAgent[]> {
+    if (ticketId) return this.tickets.getAssignableStaff(ticketId, 'support');
     return defer(() => of(this.users.agentsFor('support'))).pipe(delay(this.latency));
   }
 
@@ -41,7 +42,7 @@ export class SupportService {
       this.tickets.getCategories(),
       this.comments.getComments(ticketId, { includeInternal: true }),
       this.tickets.getHistory(ticketId),
-      this.getAgents(),
+      this.getAgents(ticketId),
     ]).pipe(
       map(([ticket, categories, comments, history, agents]) =>
         buildSupportTicketDetail(ticket, categories, comments, history, agents, this.directory, Date.now())),

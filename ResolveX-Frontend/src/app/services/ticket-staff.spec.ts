@@ -29,6 +29,12 @@ describe('TicketService staff operations', () => {
     );
   });
 
+  it('returns the active support-agent options in mock mode', async () => {
+    const agents = await firstValueFrom(service.getAssignableStaff('TKT-1042', 'support'));
+    expect(agents.map((agent) => agent.fullName)).toContain('Priya Nair');
+    expect(agents.map((agent) => agent.fullName)).not.toContain('Rohan Mehta');
+  });
+
   it('refuses HR tickets, which are outside the IT queue', async () => {
     expect((await errorOf(service.getTicketForStaff('TKT-1019')))?.message).toBe('Ticket not found in the IT queue.');
     expect((await errorOf(service.assignTicket('TKT-1019', 'Priya Nair', priya)))?.message).toContain('IT queue');

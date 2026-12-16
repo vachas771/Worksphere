@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { DEFAULT_TICKET_QUERY } from '../models/ticket-query.model';
 import { defaultSupportSort } from '../shared/utils/support-query';
 import { errorOf, mockApiProviders } from '../testing/test-utils';
@@ -41,6 +41,17 @@ describe('SupportService', () => {
     expect(detail.comments.length).toBe(3); // the employee only receives 2
     expect(detail.comments.some((c) => c.internal)).toBe(true);
     expect(detail.agents.length).toBe(3);
+  });
+
+  it('loads assignable agents scoped to the ticket for its detail', async () => {
+    const tickets = TestBed.inject(TicketService);
+    const agents = [{ id: 'database-user-id', fullName: 'Priya Nair' }];
+    const getAssignableStaff = spyOn(tickets, 'getAssignableStaff').and.returnValue(of(agents));
+
+    const detail = await firstValueFrom(service.getDetail('TKT-1042'));
+
+    expect(getAssignableStaff).toHaveBeenCalledWith('TKT-1042', 'support');
+    expect(detail.agents).toEqual(agents);
   });
 
   it('sees work done through TicketService straight away', async () => {
