@@ -1,0 +1,191 @@
+<app-page-header title="Create Ticket" subtitle="Tell us what is wrong and we will route it to the right team." />
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <form class="rx-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      }
+      @if (submitAttempted() && form.invalid) {
+        <div class="alert alert-warning" role="alert">Please fix the highlighted fields and try again.</div>
+      }
+
+      <!-- Title -->
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input
+          id="title" type="text" class="form-control" formControlName="title"
+          placeholder="Short summary, e.g. Laptop will not start"
+          [class.is-invalid]="isInvalid('title')"
+          [attr.aria-invalid]="isInvalid('title')"
+          [attr.aria-describedby]="isInvalid('title') ? 'title-error' : null"
+        />
+        @if (isInvalid('title')) {
+          <div id="title-error" class="invalid-feedback">{{ fieldError('title') }}</div>
+        }
+      </div>
+
+      <!-- Department and category (dependent dropdowns) -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-6">
+          <label for="department" class="form-label">Department</label>
+          <select
+            id="department" class="form-select" formControlName="department"
+            [class.is-invalid]="isInvalid('department')"
+            [attr.aria-invalid]="isInvalid('department')"
+            [attr.aria-describedby]="isInvalid('department') ? 'department-error' : null"
+          >
+            <option value="" disabled>{{ departments().length ? 'Select a department' : 'Loading…' }}</option>
+            @for (department of departments(); track department) {
+              <option [value]="department">{{ department }}</option>
+            }
+          </select>
+          @if (isInvalid('department')) {
+            <div id="department-error" class="invalid-feedback">{{ fieldError('department') }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="category" class="form-label">Category</label>
+          <select
+            id="category" class="form-select" formControlName="categoryId"
+            [class.is-invalid]="isInvalid('categoryId')"
+            [attr.aria-invalid]="isInvalid('categoryId')"
+            [attr.aria-describedby]="isInvalid('categoryId') ? 'category-error' : null"
+          >
+            <option [ngValue]="null" disabled>
+              {{ form.controls.department.value ? 'Select a category' : 'Choose a department first' }}
+            </option>
+            @for (category of availableCategories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          @if (isInvalid('categoryId')) {
+            <div id="category-error" class="invalid-feedback">{{ fieldError('categoryId') }}</div>
+          }
+        </div>
+      </div>
+
+      <!-- Priority: radio buttons styled as a button group -->
+      <fieldset class="mb-3" aria-describedby="priority-hint">
+        <legend class="form-label fs-6">Priority</legend>
+        <div class="d-flex flex-wrap gap-2">
+          @for (p of priorities; track p.value) {
+            <input type="radio" class="btn-check" name="priority" autocomplete="off"
+                   [id]="'priority-' + p.value" [value]="p.value" formControlName="priority" />
+            <label class="btn btn-outline-primary" [for]="'priority-' + p.value">{{ p.label }}</label>
+          }
+        </div>
+        <div id="priority-hint" class="form-text">{{ priorityHint() }}</div>
+      </fieldset>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea
+          id="description" class="form-control" rows="5" formControlName="description"
+          placeholder="What happened? What did you expect? Include any error message."
+          [class.is-invalid]="isInvalid('description')"
+          [attr.aria-invalid]="isInvalid('description')"
+          [attr.aria-describedby]="isInvalid('description') ? 'description-error' : null"
+        ></textarea>
+        <div class="d-flex justify-content-between">
+          @if (isInvalid('description')) {
+            <div id="description-error" class="invalid-feedback">{{ fieldError('description') }}</div>
+          } @else {
+            <span></span>
+          }
+          <small class="form-text" [class.text-danger]="form.controls.description.value.length > 1000">
+            {{ form.controls.description.value.length }} / 1000
+          </small>
+        </div>
+      </div>
+
+      <!-- Related asset (optional) -->
+      <div class="mb-4">
+        <label for="asset" class="form-label">Related company asset <span class="text-body-secondary">(optional)</span></label>
+        <input
+          id="asset" type="text" class="form-control" formControlName="relatedAsset"
+          placeholder="e.g. Laptop tag LT-2041"
+          aria-describedby="asset-help"
+          [class.is-invalid]="isInvalid('relatedAsset')"
+          [attr.aria-invalid]="isInvalid('relatedAsset')"
+        />
+        <div id="asset-help" class="form-text">The asset tag is printed on a sticker on your device.</div>
+        @if (isInvalid('relatedAsset')) {
+          <div class="invalid-feedback">{{ fieldError('relatedAsset') }}</div>
+        }
+      </div>
+
+      <!-- Attachments (FormArray) -->
+      <div class="mb-4">
+        <span id="attachments-label" class="form-label d-block">Attachments <span class="text-body-secondary">(optional)</span></span>
+
+        <!-- The directive is on the zone; the hidden input is opened by the button -->
+        <div class="rx-drop" rxFileDrop (filesDropped)="addFiles($event)">
+          <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+          <span>Drag and drop files here, or</span>
+          <button type="button" class="btn btn-outline-primary btn-sm" aria-describedby="attachments-help" (click)="fileInput.click()">
+            Browse files
+          </button>
+          <input #fileInput type="file" multiple hidden [accept]="accept" (change)="onFilesSelected($event)" />
+        </div>
+        <div id="attachments-help" class="form-text">
+          Up to {{ rules.maxFiles }} files, {{ rules.maxBytes | fileSize }} each. Allowed: {{ allowedLabel }}.
+        </div>
+
+        @if (attachments.hasError('maxItems')) {
+          <div class="text-danger small mt-2" role="alert">
+            You can attach at most {{ rules.maxFiles }} files. Remove {{ attachments.length - rules.maxFiles }} to continue.
+          </div>
+        }
+
+        @if (attachments.length > 0) {
+          <ul class="rx-files" aria-labelledby="attachments-label">
+            @for (control of attachments.controls; track control; let i = $index) {
+              <li class="rx-file" [class.has-error]="control.invalid">
+                <i class="bi bi-file-earmark-text fs-4" aria-hidden="true"></i>
+                <div class="rx-file__info">
+                  <span class="rx-file__name">{{ control.value?.name }}</span>
+                  <small class="text-body-secondary">{{ (control.value?.size ?? 0) | fileSize }}</small>
+                  @if (control.hasError('fileType')) {
+                    <small class="rx-file__error">This file type is not allowed.</small>
+                  } @else if (control.hasError('fileSize')) {
+                    <small class="rx-file__error">This file is larger than {{ rules.maxBytes | fileSize }}.</small>
+                  }
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" [attr.aria-label]="'Remove ' + control.value?.name" (click)="removeFile(i)">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" routerLink="/employee/tickets">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Submitting…
+          } @else {
+            Submit ticket
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tips -->
+  <div class="col-12 col-xl-4">
+    <aside class="rx-card p-3 p-md-4" aria-labelledby="tips-title">
+      <h2 id="tips-title" class="h6 mb-3">Tips for a faster resolution</h2>
+      <ul class="list-unstyled mb-0 d-grid gap-3">
+        <li class="d-flex gap-2"><i class="bi bi-chat-square-text text-primary" aria-hidden="true"></i><span>Say what you were doing when the problem started.</span></li>
+        <li class="d-flex gap-2"><i class="bi bi-image text-primary" aria-hidden="true"></i><span>Attach a screenshot of any error message.</span></li>
+        <li class="d-flex gap-2"><i class="bi bi-upc-scan text-primary" aria-hidden="true"></i><span>Add the asset tag so we can find your device quickly.</span></li>
+        <li class="d-flex gap-2"><i class="bi bi-exclamation-triangle text-primary" aria-hidden="true"></i><span>Use <strong>Critical</strong> only when you or many colleagues are completely blocked.</span></li>
+      </ul>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<app-page-header [title]="heading() ?? 'Coming soon'" [subtitle]="description() ?? ''" />
+
+<section class="rx-card p-4 p-md-5 text-center">
+  <div class="rx-placeholder__icon mx-auto mb-3" aria-hidden="true">
+    <i class="bi" [class]="icon() ?? 'bi-hammer'"></i>
+  </div>
+  <h2 class="h5">This screen is under construction</h2>
+  @if (phase()) {
+    <p class="text-body-secondary mb-0">It will be built in <strong>Phase {{ phase() }}</strong>.</p>
+  } @else {
+    <p class="text-body-secondary mb-0">It is planned as an extension after the core phases.</p>
+  }
+</section>

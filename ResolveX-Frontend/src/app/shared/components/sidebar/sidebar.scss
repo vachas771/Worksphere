@@ -1,0 +1,151 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  background: rgba(15, 23, 42, 0.5);
+
+  @include m.respond-to(lg) {
+    display: none;
+  }
+}
+
+.rx-sidebar {
+  // MOBILE FIRST: a fixed panel, pushed off-screen to the left.
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1045;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--rx-sidebar-width), 85vw); // never wider than 85% of a small screen
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: t.$rx-navy;
+  color: #fff;
+  transform: translateX(-100%);
+  visibility: hidden; // removes hidden links from the Tab order (accessibility)
+  transition: transform 0.25s ease, visibility 0.25s;
+
+  &.is-open {
+    transform: none;
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  // DESKTOP: a sticky column that is always visible.
+  @include m.respond-to(lg) {
+    position: sticky;
+    inset: 0 auto auto 0;
+    z-index: auto;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    transform: none;
+    visibility: visible;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.5rem 1.25rem;
+  }
+
+  &__mark {
+    @include m.flex-center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    background: t.$rx-blue;
+    font-size: 1.15rem;
+  }
+
+  &__name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__portal {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  &__close {
+    margin-left: auto;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: t.$rx-radius;
+    background: transparent;
+    color: #fff;
+    font-size: 1.1rem;
+  }
+
+  &__nav {
+    flex: 1; // takes all free height, which pushes the footer to the bottom
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: t.$rx-radius;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    i {
+      font-size: 1.1rem;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    &.is-active {
+      background: t.$rx-blue;
+      color: #fff;
+    }
+  }
+
+  // The global blue focus ring is nearly invisible on navy, so use white here.
+  a:focus-visible,
+  button:focus-visible {
+    outline-color: #fff;
+  }
+
+  &__footer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+}

@@ -1,0 +1,26 @@
+@if (readOnly()) {
+  <span class="rx-stars" role="img" [attr.aria-label]="label() + ': ' + value() + ' out of 5'">
+    @for (n of stars; track n) {
+      <i class="bi" [class]="n <= value() ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+    }
+  </span>
+} @else {
+  <fieldset class="rx-stars">
+    <legend class="visually-hidden">{{ label() }}</legend>
+    @for (n of stars; track n) {
+      <input
+        type="radio"
+        class="rx-stars__input"
+        [name]="uid"
+        [id]="uid + '-' + n"
+        [value]="n"
+        [checked]="value() === n"
+        (change)="rated.emit(n)"
+      />
+      <label class="rx-stars__star" [for]="uid + '-' + n">
+        <i class="bi" [class]="n <= value() ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+        <span class="visually-hidden">{{ n }} out of 5</span>
+      </label>
+    }
+  </fieldset>
+}

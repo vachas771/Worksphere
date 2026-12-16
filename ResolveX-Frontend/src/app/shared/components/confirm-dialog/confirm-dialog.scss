@@ -1,0 +1,41 @@
+@use '../../../../styles/tokens' as t;
+
+.rx-dialog {
+  width: min(28rem, calc(100vw - 2rem)); // never wider than the screen, minus a margin
+  padding: 0; // the panel below provides the padding (see onClick)
+  border: 0;
+  border-radius: t.$rx-radius-lg;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  color: t.$rx-text;
+
+  // The dark layer behind a modal dialog.
+  &::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  &__panel {
+    padding: 1.5rem;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  &__message {
+    margin: 0 0 1.25rem;
+    color: var(--rx-text-soft);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column-reverse; // phones: the main action ends up on top
+    gap: 0.5rem;
+
+    @media (min-width: 576px) {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+}

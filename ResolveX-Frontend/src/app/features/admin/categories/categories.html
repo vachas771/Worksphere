@@ -1,0 +1,200 @@
+<app-page-header
+  title="Categories"
+  subtitle="The kinds of request employees can raise, and which team handles them."
+  actionLabel="Add category"
+  actionIcon="bi-plus-lg"
+  (action)="openAdd()"
+/>
+
+@if (notice()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-start" role="status">
+    <span>{{ notice() }}</span>
+    <button type="button" class="btn-close" aria-label="Dismiss message" (click)="notice.set('')"></button>
+  </div>
+}
+@if (actionError()) {
+  <div class="alert alert-danger" role="alert">{{ actionError() }}</div>
+}
+
+@if (formOpen()) {
+  <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="cat-form-title">
+    <h2 id="cat-form-title" class="h6 mb-3">{{ formTitle() }}</h2>
+    @if (formError()) {
+      <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="cat-name" class="form-label">Category name</label>
+          <input
+            #nameInput id="cat-name" type="text" class="form-control" formControlName="name" autocomplete="off"
+            [class.is-invalid]="isInvalid('name')"
+            [attr.aria-invalid]="isInvalid('name')"
+            [attr.aria-describedby]="isInvalid('name') ? 'cat-name-error' : null"
+          />
+          @if (isInvalid('name')) {
+            <div id="cat-name-error" class="invalid-feedback">{{ nameError() }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="cat-icon" class="form-label">Icon</label>
+          <div class="input-group">
+            <span class="input-group-text" aria-hidden="true"><i class="bi" [class]="form.controls.icon.value"></i></span>
+            <select id="cat-icon" class="form-select" formControlName="icon">
+              @for (icon of icons; track icon.value) {
+                <option [value]="icon.value">{{ icon.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="cat-team" class="form-label">Handled by</label>
+          <select id="cat-team" class="form-select" formControlName="team" aria-describedby="cat-team-help">
+            @for (team of teams; track team) {
+              <option [value]="team">{{ teamLabels[team] }}</option>
+            }
+          </select>
+          <div id="cat-team-help" class="form-text">
+            @if (form.controls.team.disabled) {
+              This category already has {{ teamLockedBy() }} ticket(s), so its team cannot change.
+            } @else {
+              The team whose workspace receives these tickets.
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="cat-department" class="form-label">Department</label>
+          <select
+            id="cat-department" class="form-select" formControlName="department"
+            [class.is-invalid]="isInvalid('department')"
+            [attr.aria-invalid]="isInvalid('department')"
+            [attr.aria-describedby]="isInvalid('department') ? 'cat-department-error' : null"
+          >
+            <option value="" disabled>Select a department</option>
+            @for (name of departmentOptions(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </select>
+          @if (isInvalid('department')) {
+            <div id="cat-department-error" class="invalid-feedback">Please select a department.</div>
+          }
+        </div>
+
+        <div class="col-12">
+          <div class="form-check">
+            <input id="cat-approval" type="checkbox" class="form-check-input" formControlName="requiresApproval" aria-describedby="cat-approval-help" />
+            <label for="cat-approval" class="form-check-label">New requests need approval before work starts</label>
+          </div>
+          <div id="cat-approval-help" class="form-text">
+            @if (form.controls.requiresApproval.disabled) {
+              Only HR and Administration categories have an approval step.
+            } @else {
+              HR approves or rejects each request first. Applies to new tickets only.
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2 mt-4">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Saving…
+          } @else {
+            Save category
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="rx-card overflow-hidden" aria-label="Category list">
+  @let s = state();
+
+  @if (s.status === 'error') {
+    <div class="alert alert-danger m-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <span>{{ s.message }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+    </div>
+  }
+
+  @if (lastRows(); as rows) {
+    <div class="table-responsive rx-table" [class.is-loading]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Ticket categories</caption>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col" class="d-none d-md-table-cell">Team</th>
+            <th scope="col" class="d-none d-lg-table-cell">Department</th>
+            <th scope="col" class="d-none d-lg-table-cell">Approval</th>
+            <th scope="col">Tickets</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.id) {
+            <tr>
+              <td class="rx-subject">
+                <span class="d-flex align-items-center gap-2">
+                  <span class="rx-cat-icon" aria-hidden="true"><i class="bi" [class]="row.icon"></i></span>
+                  <span class="fw-semibold text-break">{{ row.name }}</span>
+                </span>
+              </td>
+              <td class="d-none d-md-table-cell">{{ teamLabels[row.team] }}</td>
+              <td class="d-none d-lg-table-cell">{{ row.department }}</td>
+              <td class="d-none d-lg-table-cell">
+                @if (row.requiresApproval) {
+                  <i class="bi bi-patch-check text-primary" aria-hidden="true"></i> Approval required
+                } @else {
+                  <span class="text-body-secondary">None</span>
+                }
+              </td>
+              <td>{{ row.ticketCount }}</td>
+              <td>
+                @if (isActive(row)) {
+                  <span class="rx-state rx-state--active"><i class="bi bi-check-circle" aria-hidden="true"></i> Active</span>
+                } @else {
+                  <span class="rx-state rx-state--inactive"><i class="bi bi-slash-circle" aria-hidden="true"></i> Deactivated</span>
+                }
+              </td>
+              <td class="text-end">
+                <span class="d-inline-flex flex-wrap justify-content-end align-items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + row.name" (click)="openEdit(row)">Edit</button>
+
+                  @if (isActive(row)) {
+                    @if (blockReason(row); as reason) {
+                      <small class="rx-reason text-body-secondary text-start">{{ reason }}</small>
+                    } @else {
+                      <app-confirm-button
+                        label="Deactivate" [target]="row.name" [danger]="true"
+                        confirmText="Hide from new tickets?"
+                        [busy]="busyId() === row.id" [disabled]="busyId() !== null"
+                        (confirmed)="setActive(row, false)"
+                      />
+                    }
+                  } @else {
+                    <button
+                      type="button" class="btn btn-sm btn-outline-primary"
+                      [attr.aria-label]="'Activate ' + row.name"
+                      [disabled]="busyId() !== null"
+                      (click)="setActive(row, true)"
+                    >Activate</button>
+                  }
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (s.status === 'loading') {
+    <app-loader message="Loading categories…" />
+  }
+</section>

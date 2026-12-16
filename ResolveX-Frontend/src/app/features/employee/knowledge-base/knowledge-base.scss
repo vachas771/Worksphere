@@ -1,0 +1,23 @@
+@use '../../../../styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.rx-article {
+  overflow: hidden;
+
+  summary {
+    padding: 0.875rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    border-bottom: 1px solid t.$rx-border;
+  }
+
+  &__body {
+    padding: 1rem 1.25rem;
+  }
+}

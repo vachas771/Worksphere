@@ -1,0 +1,15 @@
+<app-page-header title="Requests" [subtitle]="subtitle()" />
+
+<div class="rx-segment mb-3" role="group" aria-label="Request views">
+  @for (tab of tabs; track tab.value) {
+    <button type="button" [attr.aria-pressed]="current() === tab.value" (click)="select(tab.value)">
+      <i class="bi" [class]="tab.icon" aria-hidden="true"></i> {{ tab.label }}
+    </button>
+  }
+</div>
+
+<!-- Tracking the one-item array by its value re-creates the list on every tab
+     change, so filters, page and sort reset instead of leaking between views. -->
+@for (s of [current()]; track s) {
+  <app-hr-request-list [scope]="s" />
+}

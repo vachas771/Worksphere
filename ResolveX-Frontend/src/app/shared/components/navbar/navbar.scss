@@ -1,0 +1,264 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: block;
+}
+
+.rx-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--rx-navbar-height);
+  padding: 0 1rem;
+  background: t.$rx-surface;
+  border-bottom: 1px solid t.$rx-border;
+
+  @include m.respond-to(lg) {
+    padding: 0 2rem;
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__item {
+    position: relative; // anchors the absolutely-positioned dropdown
+  }
+
+  &__icon-btn {
+    @include m.flex-center;
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: t.$rx-radius;
+    background: transparent;
+    color: t.$rx-text;
+    font-size: 1.25rem;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  &__badge {
+    @include m.flex-center;
+    position: absolute;
+    top: 0.1rem;
+    right: 0.05rem;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: t.$rx-danger;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: t.$rx-radius;
+    background: transparent;
+    color: t.$rx-text;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  &__user-text {
+    display: none; // phones show only the avatar
+
+    @include m.respond-to(md) {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+  }
+
+  &__user-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__user-role {
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+}
+
+.rx-avatar {
+  @include m.flex-center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: t.$rx-navy;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+// ---- Dropdown panels ----
+.rx-menu {
+  @include m.card-surface;
+  box-shadow: t.$rx-shadow-md;
+  overflow: hidden;
+
+  &--narrow {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 15rem;
+  }
+
+  // On phones the notification panel spans the screen under the navbar;
+  // from 576px up it becomes a normal dropdown.
+  &--wide {
+    position: fixed;
+    top: calc(var(--rx-navbar-height) + 0.5rem);
+    right: 0.75rem;
+    left: 0.75rem;
+
+    @include m.respond-to(sm) {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      left: auto;
+      width: 22rem;
+    }
+  }
+
+  &__header {
+    @include m.flex-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid t.$rx-border;
+
+    &--stack {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.125rem;
+
+      small {
+        color: t.$rx-muted;
+      }
+    }
+  }
+
+  &__link-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.$rx-blue;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:disabled {
+      color: t.$rx-muted;
+      cursor: default;
+    }
+  }
+
+  &__list {
+    max-height: 22rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__action {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 0;
+    background: transparent;
+    color: t.$rx-text;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+}
+
+// ---- One notification row ----
+.rx-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid t.$rx-border;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--rx-bg);
+  }
+
+  &.is-unread {
+    background: var(--rx-accent-bg);
+  }
+
+  &__icon {
+    @include m.flex-center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--rx-accent-bg-strong);
+    color: var(--rx-accent-text);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0; // lets long text wrap instead of stretching the row
+  }
+
+  &__title {
+    color: t.$rx-text;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__text {
+    color: var(--rx-text-soft);
+    font-size: 0.8125rem;
+  }
+
+  &__time {
+    margin-top: 0.125rem;
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4rem;
+    border-radius: 50%;
+    background: t.$rx-blue;
+  }
+}

@@ -1,0 +1,26 @@
+@if (asking()) {
+  <span class="rx-confirm" role="group" [attr.aria-label]="fullLabel()" (keydown.escape)="cancel()">
+    <span class="rx-confirm__text">{{ confirmText() }}</span>
+    <button
+      #confirmBtn type="button" class="btn btn-sm"
+      [class.btn-danger]="danger()" [class.btn-primary]="!danger()"
+      [attr.aria-label]="'Confirm: ' + fullLabel()"
+      (click)="confirm()"
+    >Confirm</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </span>
+} @else {
+  <button
+    #trigger type="button" class="btn btn-sm"
+    [class.btn-outline-danger]="danger()" [class.btn-outline-primary]="!danger()"
+    [attr.aria-label]="fullLabel()"
+    [disabled]="disabled() || busy()"
+    (click)="ask()"
+  >
+    @if (busy()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    } @else {
+      {{ label() }}
+    }
+  </button>
+}

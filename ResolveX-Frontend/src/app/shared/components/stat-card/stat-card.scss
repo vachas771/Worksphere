@@ -1,0 +1,52 @@
+@use 'sass:list';
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-stat {
+  @include m.card-surface;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+
+  &__icon {
+    @include m.flex-center;
+    flex-shrink: 0; // never squash the icon box
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    font-size: 1.375rem;
+  }
+
+  &__label {
+    margin: 0;
+    color: t.$rx-muted;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  &__value {
+    margin: 0;
+    color: t.$rx-text;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__hint {
+    margin: 0.25rem 0 0;
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+}
+
+@each $name, $pair in t.$stat-tones {
+  .rx-stat__icon--#{$name} {
+    background: list.nth($pair, 1);
+    color: list.nth($pair, 2);
+  }
+}

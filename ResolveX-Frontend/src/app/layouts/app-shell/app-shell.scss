@@ -1,0 +1,63 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); // phones: one column
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  // Desktop: [sidebar 260px][everything else]
+  @include m.respond-to(lg) {
+    grid-template-columns: var(--rx-sidebar-width) minmax(0, 1fr);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__main {
+    flex: 1;
+    padding: 1.25rem 1rem;
+
+    @include m.respond-to(md) {
+      padding: 1.5rem;
+    }
+
+    @include m.respond-to(lg) {
+      padding: 2rem;
+    }
+
+    &:focus {
+      outline: none; // focused by the skip link only, not by Tab
+    }
+  }
+
+  &__container {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto; // centers the block horizontally
+  }
+}
+
+// Visible only when a keyboard user tabs to it.
+.rx-skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: -999px;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172554;
+  font-weight: 600;
+
+  &:focus {
+    left: 0.5rem;
+  }
+}

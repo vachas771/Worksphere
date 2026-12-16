@@ -1,0 +1,80 @@
+// ResolveX design tokens. The leading underscore marks this as a Sass
+// "partial": it is imported by other files and never compiled alone.
+
+// Brand and surfaces
+$rx-navy: #172554;
+$rx-blue: #2563eb;
+// Surfaces and text are CSS custom properties, so ONE stylesheet serves both themes.
+// The values live in :root and [data-bs-theme='dark'] in styles.scss.
+$rx-bg: var(--rx-bg);
+$rx-surface: var(--rx-surface);
+$rx-text: var(--rx-text);
+$rx-text-soft: var(--rx-text-soft);
+$rx-muted: var(--rx-muted);
+$rx-border: var(--rx-border);
+$rx-heading: var(--rx-heading); // navy on light, pale on dark: for TEXT only
+$rx-link: var(--rx-link); // blue on light, lighter blue on dark: for TEXT only
+
+// Semantic colors
+$rx-success: #16a34a;
+$rx-warning: #f59e0b;
+$rx-danger: #dc2626;
+
+// Shape and elevation
+$rx-radius: 0.5rem;
+$rx-radius-lg: 0.75rem;
+$rx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+$rx-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+
+// Layout (used from Phase 4)
+$rx-sidebar-width: 260px;
+$rx-navbar-height: 64px;
+
+// Breakpoints (same values as Bootstrap's)
+$rx-breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+);
+
+// Color pairs: (background tint, text color). Each pair has a contrast
+// ratio above 4.5:1 for accessibility.
+$pair-slate: (#f1f5f9, #334155);
+$pair-blue: (#dbeafe, #1e40af);
+$pair-indigo: (#e0e7ff, #3730a3);
+$pair-amber: (#fef3c7, #92400e);
+$pair-orange: (#ffedd5, #9a3412);
+$pair-green: (#dcfce7, #166534);
+$pair-red: (#fee2e2, #991b1b);
+$pair-dark: (#e2e8f0, #0f172a);
+
+// One color pair per ticket status (keys match the TicketStatus type)
+$status-tones: (
+  'created': $pair-slate,
+  'pending-assignment': $pair-amber,
+  'assigned': $pair-blue,
+  'in-progress': $pair-indigo,
+  'on-hold': $pair-orange,
+  'resolved': $pair-green,
+  'closed': $pair-dark,
+  'reopened': $pair-red,
+);
+
+// Tones for dashboard stat cards
+$stat-tones: (
+  'primary': $pair-blue,
+  'warning': $pair-amber,
+  'success': $pair-green,
+  'danger': $pair-red,
+  'neutral': $pair-slate,
+);
+
+// One color pair per ticket priority (keys match the TicketPriority type)
+$priority-tones: (
+  'low': $pair-slate,
+  'medium': $pair-blue,
+  'high': $pair-orange,
+  'critical': $pair-red,
+);

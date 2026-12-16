@@ -72,3 +72,22 @@ Internal project names and namespaces remain `ResolveX.*` where they are establi
   history, ticket actions, dashboards, SLA, notifications and health endpoints
 - Pending: frontend forgot-password implementation has no matching backend password-reset endpoint yet
 - Pending: AI assistant HTTP endpoint is not implemented
+
+## Repository structure
+
+The WorkSphere frontend is included in this repository:
+
+- `ResolveX-Frontend/` - Angular application
+- `ResolveX.API/`, `ResolveX.Application/`, `ResolveX.Core/`, `ResolveX.Infrastructure/`, `ResolveX.Tests/` - ASP.NET Core backend
+
+Run the frontend and backend separately for local development:
+
+```bash
+cd ResolveX-Frontend
+npm install
+npm start
+```
+
+```bash
+dotnet run --project ResolveX.API --launch-profile http
+```

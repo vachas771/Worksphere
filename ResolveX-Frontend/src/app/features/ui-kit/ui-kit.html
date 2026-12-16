@@ -1,0 +1,48 @@
+<div class="container-xl py-4">
+  <app-page-header
+    title="UI Kit"
+    subtitle="Reusable ResolveX components (temporary developer page)"
+    actionLabel="Test Loader"
+    actionIcon="bi-arrow-repeat"
+    (action)="onAction()"
+  />
+
+  <!-- Bootstrap grid: 1 column on phones, 2 from 576px, 4 from 1200px -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <app-stat-card label="Total Tickets" [value]="128" icon="bi-ticket-perforated" tone="primary" hint="+12 this week" />
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <app-stat-card label="Open" [value]="34" icon="bi-folder2-open" tone="warning" />
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <app-stat-card label="In Progress" [value]="21" icon="bi-gear" tone="neutral" />
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <app-stat-card label="Resolved" [value]="73" icon="bi-check2-circle" tone="success" />
+    </div>
+  </div>
+
+  <section class="rx-card p-4 mb-4">
+    <h2 class="h6 mb-3">Status badges (CSS Grid)</h2>
+    <ul class="kit-grid list-unstyled mb-0">
+      @for (s of statuses; track s) {
+        <li><app-status-badge [status]="s" /></li>
+      }
+    </ul>
+  </section>
+
+  <section class="rx-card p-4 mb-4">
+    <h2 class="h6 mb-3">Loader and @Output</h2>
+    @if (loading()) {
+      <app-loader message="Refreshing data…" />
+    } @else {
+      <p class="mb-0">Button clicked {{ clicks() }} time(s). Press "Test Loader" above.</p>
+    }
+  </section>
+
+  <section class="rx-card p-4">
+    <h2 class="h6 mb-3">Pipe</h2>
+    <p class="mb-0">Sample ticket created {{ sampleDate | timeAgo }}</p>
+  </section>
+</div>

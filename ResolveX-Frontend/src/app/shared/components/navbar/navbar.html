@@ -1,0 +1,117 @@
+<header class="rx-nav">
+  <button
+    type="button"
+    class="rx-nav__icon-btn rx-nav__menu-btn d-lg-none"
+    aria-label="Toggle navigation menu"
+    aria-controls="app-sidebar"
+    [attr.aria-expanded]="sidebarOpen()"
+    (click)="menuToggle.emit()"
+  >
+    <i class="bi bi-list" aria-hidden="true"></i>
+  </button>
+
+  <div class="rx-nav__spacer"></div>
+  <button
+    type="button" class="rx-nav__icon-btn"
+    [attr.aria-label]="theme.resolved() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    (click)="theme.toggle()"
+  >
+    <i class="bi" [class]="theme.resolved() === 'dark' ? 'bi-sun' : 'bi-moon-stars'" aria-hidden="true"></i>
+  </button>
+
+  <!-- Notifications -->
+  <div class="rx-nav__item">
+    <button
+      type="button"
+      class="rx-nav__icon-btn"
+      aria-controls="notification-menu"
+      [attr.aria-expanded]="openMenu() === 'notifications'"
+      [attr.aria-label]="'Notifications, ' + notifications.unreadCount() + ' unread'"
+      (click)="toggleMenu('notifications')"
+    >
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      @if (notifications.unreadCount() > 0) {
+        <span class="rx-nav__badge" aria-hidden="true">{{ notifications.unreadCount() }}</span>
+      }
+    </button>
+
+    @if (openMenu() === 'notifications') {
+      <div id="notification-menu" class="rx-menu rx-menu--wide">
+        <div class="rx-menu__header">
+          <strong>Notifications</strong>
+          <button
+            type="button"
+            class="rx-menu__link-btn"
+            [disabled]="notifications.unreadCount() === 0"
+            (click)="notifications.markAllAsRead()"
+          >
+            Mark all as read
+          </button>
+        </div>
+
+        <ul class="rx-menu__list">
+          @for (n of notifications.notifications(); track n.id) {
+            <li>
+              <button type="button" class="rx-note" [class.is-unread]="!n.read" (click)="notifications.markAsRead(n.id)">
+                <span class="rx-note__icon" aria-hidden="true"><i class="bi" [class]="iconFor[n.type]"></i></span>
+                <span class="rx-note__body">
+                  <span class="rx-note__title">{{ n.title }}</span>
+                  <span class="rx-note__text">{{ n.message }}</span>
+                  <span class="rx-note__time">{{ n.createdAt | timeAgo }}</span>
+                </span>
+                @if (!n.read) {
+                  <span class="rx-note__dot" role="img" aria-label="Unread"></span>
+                }
+              </button>
+            </li>
+          } @empty {
+            <li class="p-4 text-center text-body-secondary">You are all caught up.</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <!-- User menu -->
+  <div class="rx-nav__item">
+    <button
+      type="button"
+      class="rx-nav__user"
+      aria-controls="user-menu"
+      [attr.aria-expanded]="openMenu() === 'user'"
+      [attr.aria-label]="'Account menu for ' + (user()?.fullName ?? 'guest')"
+      (click)="toggleMenu('user')"
+    >
+      <span class="rx-avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="rx-nav__user-text" aria-hidden="true">
+        <span class="rx-nav__user-name">{{ user()?.fullName ?? 'Guest' }}</span>
+        <span class="rx-nav__user-role">{{ roleLabel() }}</span>
+      </span>
+      <i class="bi bi-chevron-down" aria-hidden="true"></i>
+    </button>
+
+    @if (openMenu() === 'user') {
+      <div id="user-menu" class="rx-menu rx-menu--narrow">
+        <div class="rx-menu__header rx-menu__header--stack">
+          <strong>{{ user()?.fullName ?? 'Guest' }}</strong>
+          @if (user(); as u) {
+            <small>{{ u.email }}</small>
+            <small>{{ u.department }}</small>
+          }
+        </div>
+        @if (user()) {
+          <a class="rx-menu__action" [routerLink]="profileRoute()" (click)="closeMenus()">
+            <i class="bi bi-person-circle" aria-hidden="true"></i> Profile
+          </a>
+          <button type="button" class="rx-menu__action" (click)="onLogout()">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out
+          </button>
+        } @else {
+          <a class="rx-menu__action" routerLink="/login" (click)="closeMenus()">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in
+          </a>
+        }
+      </div>
+    }
+  </div>
+</header>

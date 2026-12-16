@@ -1,0 +1,91 @@
+@use 'sass:list';
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+$dot-tones: (
+  'created': t.$pair-blue,
+  'assigned': t.$pair-indigo,
+  'status-changed': t.$pair-slate,
+  'reopened': t.$pair-red,
+  'feedback': t.$pair-amber,
+  'approved': t.$pair-green,
+  'rejected': t.$pair-red,
+);
+
+.rx-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    position: relative; // anchors the ::before line
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
+
+    // PSEUDO-ELEMENT: draws the vertical line without any extra HTML. It runs
+    // from just under this dot to the next one, and the last item has none.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 1.9rem;
+      bottom: 0;
+      left: 0.9rem;
+      width: 2px;
+      background: t.$rx-border;
+      transform: translateX(-50%);
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  &__dot {
+    @include m.flex-center;
+    flex-shrink: 0;
+    z-index: 1; // above the line
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    font-size: 0.85rem;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  &__meta {
+    margin: 0.125rem 0 0;
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  &__note {
+    margin: 0.375rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: t.$rx-radius;
+    background: t.$rx-bg;
+    color: var(--rx-text-soft);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+@each $name, $pair in $dot-tones {
+  .rx-timeline__dot--#{$name} {
+    background: list.nth($pair, 1);
+    color: list.nth($pair, 2);
+  }
+}

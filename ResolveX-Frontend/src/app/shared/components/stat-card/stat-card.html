@@ -1,0 +1,12 @@
+<div class="rx-stat">
+  <div [class]="iconClass()" aria-hidden="true">
+    <i class="bi" [class]="icon()"></i>
+  </div>
+  <div class="rx-stat__body">
+    <p class="rx-stat__label">{{ label() }}</p>
+    <p class="rx-stat__value">{{ value() }}</p>
+    @if (hint()) {
+      <p class="rx-stat__hint">{{ hint() }}</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,61 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-chart {
+  height: 100%;
+
+  &__head {
+    @include m.flex-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.$rx-blue;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__summary {
+    margin: 0 0 0.75rem;
+    color: t.$rx-muted;
+    font-size: 0.8125rem;
+  }
+
+  &__empty {
+    padding: 2rem 0;
+    margin: 0;
+    color: t.$rx-muted;
+    text-align: center;
+  }
+
+  // Chart.js sizes the canvas to its PARENT, so the parent needs position: relative
+  // and a definite height. With maintainAspectRatio off, this height is the chart's height.
+  &__canvas {
+    position: relative;
+    height: 16rem;
+
+    @include m.respond-to(md) {
+      height: 18rem;
+    }
+  }
+}

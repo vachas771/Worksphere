@@ -1,0 +1,20 @@
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-cat-icon {
+  @include m.flex-center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: var(--rx-accent-bg-strong);
+  color: var(--rx-accent-text);
+}
+
+.rx-reason {
+  max-width: 17rem;
+  font-size: 0.75rem;
+}

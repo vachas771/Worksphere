@@ -1,0 +1,33 @@
+<app-page-header title="Knowledge Base" subtitle="Quick answers to common IT and workplace questions." />
+
+<div class="rx-card p-3 mb-3" role="search">
+  <label for="kb-search" class="form-label small mb-1">Search articles</label>
+  <div class="input-group">
+    <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+    <input id="kb-search" type="search" class="form-control" placeholder="VPN, printer, password…" autocomplete="off" (input)="onSearch($event)" />
+  </div>
+</div>
+
+<p class="small text-body-secondary" role="status" aria-live="polite">
+  {{ results().length }} {{ results().length === 1 ? 'article' : 'articles' }}
+</p>
+
+@for (article of results(); track article.id) {
+  <details class="rx-card rx-article mb-2">
+    <summary>{{ article.title }}</summary>
+    <div class="rx-article__body">
+      <p class="rx-prose">{{ article.text }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        @if (article.action; as action) {
+          <a class="btn btn-sm btn-primary" [routerLink]="action.route">{{ action.label }}</a>
+        }
+        <a class="btn btn-sm btn-outline-primary" routerLink="/employee/assistant">Ask the assistant</a>
+      </div>
+    </div>
+  </details>
+} @empty {
+  <div class="rx-card p-4 text-center">
+    <p class="mb-2">No articles match "{{ query() }}".</p>
+    <a routerLink="/employee/assistant">Ask the AI assistant instead</a>
+  </div>
+}

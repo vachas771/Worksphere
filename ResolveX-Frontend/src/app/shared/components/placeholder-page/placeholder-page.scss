@@ -1,0 +1,11 @@
+@use '../../../../styles/mixins' as m;
+
+.rx-placeholder__icon {
+  @include m.flex-center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.875rem;
+  background: var(--rx-accent-bg-strong);
+  color: var(--rx-accent-text);
+  font-size: 1.5rem;
+}

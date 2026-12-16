@@ -1,0 +1,27 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <p class="mb-2">How satisfied are you with the resolution?</p>
+  <app-star-rating label="Satisfaction rating" [value]="form.controls.rating.value" (rated)="setRating($event)" />
+
+  @if (ratingMissing) {
+    <div class="text-danger small mt-1" role="alert">Please choose a rating from 1 to 5.</div>
+  }
+
+  <div class="my-3">
+    <label for="feedback-comment" class="form-label">Comments <span class="text-body-secondary">(optional)</span></label>
+    <textarea
+      id="feedback-comment" class="form-control" rows="3" formControlName="comment"
+      [class.is-invalid]="form.controls.comment.invalid"
+    ></textarea>
+    @if (form.controls.comment.invalid) {
+      <div class="invalid-feedback">Comments can be at most 300 characters.</div>
+    }
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">
+    @if (submitting()) {
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…
+    } @else {
+      Submit feedback
+    }
+  </button>
+</form>

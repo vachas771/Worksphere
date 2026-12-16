@@ -1,0 +1,32 @@
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-page-header {
+  // Mobile first: stacked column
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  // From 576px up: title on the left, button on the right
+  @include m.respond-to(sm) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  &__subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--rx-muted);
+  }
+}

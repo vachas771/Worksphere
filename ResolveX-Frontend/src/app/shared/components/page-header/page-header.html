@@ -1,0 +1,17 @@
+<header class="rx-page-header">
+  <div>
+    <h1 class="rx-page-header__title">{{ title }}</h1>
+    @if (subtitle) {
+      <p class="rx-page-header__subtitle">{{ subtitle }}</p>
+    }
+  </div>
+
+  @if (actionLabel) {
+    <button type="button" class="btn btn-primary" (click)="action.emit()">
+      @if (actionIcon) {
+        <i class="bi me-2" [class]="actionIcon" aria-hidden="true"></i>
+      }
+      {{ actionLabel }}
+    </button>
+  }
+</header>

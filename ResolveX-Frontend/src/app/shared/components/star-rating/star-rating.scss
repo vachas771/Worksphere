@@ -1,0 +1,47 @@
+:host {
+  display: inline-block;
+}
+
+.rx-stars {
+  position: relative; // anchors the visually hidden inputs
+  display: inline-flex;
+  gap: 0.125rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.5rem;
+
+  .bi-star-fill {
+    color: #d97706; // amber, dark enough for graphics contrast
+  }
+
+  .bi-star {
+    color: #94a3b8;
+  }
+
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0; // still focusable and operable by keyboard
+  }
+
+  &__star {
+    padding: 0.125rem;
+    border-radius: 0.375rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover .bi-star {
+      color: #d97706;
+    }
+  }
+
+  // ADJACENT SIBLING SELECTOR (+): when the hidden radio has keyboard focus,
+  // draw a focus ring on the label that follows it.
+  &__input:focus-visible + &__star {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}

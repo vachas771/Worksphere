@@ -1,0 +1,37 @@
+@if (sorted().length === 0) {
+  <p class="text-body-secondary mb-0">No activity recorded yet.</p>
+} @else {
+  <ol class="rx-timeline">
+    @for (e of sorted(); track e.id) {
+      <li class="rx-timeline__item">
+        <span [class]="'rx-timeline__dot rx-timeline__dot--' + e.action" aria-hidden="true">
+          <i class="bi" [class]="iconFor[e.action]"></i>
+        </span>
+        <div class="rx-timeline__content">
+          <p class="rx-timeline__title">
+            @switch (e.action) {
+              @case ('created') { Ticket created }
+              @case ('assigned') { Assigned to an agent }
+              @case ('status-changed') {
+                Status changed
+                @if (e.fromStatus && e.toStatus) {
+                  from <strong>{{ labels[e.fromStatus] }}</strong> to <strong>{{ labels[e.toStatus] }}</strong>
+                }
+              }
+              @case ('reopened') { Ticket reopened }
+              @case ('feedback') { Feedback submitted }
+              @case ('approved') { Request approved }
+              @case ('rejected') { Request rejected }
+            }
+          </p>
+          <p class="rx-timeline__meta">
+            {{ e.actor }} · <time [attr.datetime]="e.at">{{ e.at | date: 'd MMM y, h:mm a' }}</time>
+          </p>
+          @if (e.note) {
+            <p class="rx-timeline__note">{{ e.note }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+}

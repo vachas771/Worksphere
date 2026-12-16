@@ -1,0 +1,54 @@
+@use 'sass:map';
+@use 'tokens' as t;
+
+// Media query helper, mobile-first: styles apply at this width AND UP.
+// Usage:  @include respond-to(md) { ... }
+@mixin respond-to($breakpoint) {
+  $width: map.get(t.$rx-breakpoints, $breakpoint);
+  @if $width == null {
+    @error 'Unknown breakpoint `#{$breakpoint}`.';
+  }
+  @media (min-width: $width) {
+    @content; // the block passed in by the caller goes here
+  }
+}
+
+// Flexbox: center children both ways
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Flexbox: push children to opposite ends
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// Standard white card surface
+@mixin card-surface {
+  background: t.$rx-surface;
+  border: 1px solid t.$rx-border;
+  border-radius: t.$rx-radius-lg;
+  box-shadow: t.$rx-shadow-sm;
+}
+
+// Subtle lift on hover, disabled for users who prefer reduced motion
+@mixin hover-lift {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: t.$rx-shadow-md;
+    }
+  }
+}
+
+// Single-line text with an ellipsis
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

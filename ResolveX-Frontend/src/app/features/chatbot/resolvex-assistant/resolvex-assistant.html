@@ -1,0 +1,98 @@
+<app-page-header title="AI Assistant" subtitle="Ask a question and get instant help with common IT and workplace issues." />
+
+<section class="rx-card rx-chat" aria-labelledby="chat-title">
+  <div class="rx-chat__head">
+    <div class="d-flex align-items-center gap-2">
+      <span class="rx-chat__avatar" aria-hidden="true"><i class="bi bi-robot"></i></span>
+      <div>
+        <h2 id="chat-title" class="rx-chat__title">ResolveX Assistant</h2>
+        <span class="rx-chat__tag">Demo mode</span>
+      </div>
+    </div>
+    <app-confirm-button
+      label="Clear conversation" confirmText="Clear this chat?" [danger]="true"
+      [disabled]="isEmpty()" (confirmed)="clear()"
+    />
+  </div>
+
+  <!-- A scrollable area must be reachable by keyboard, so it is focusable (tabindex 0) and labelled -->
+  <div #scroller class="rx-chat__scroll" role="region" aria-label="Conversation history" tabindex="0">
+    @if (isEmpty()) {
+      <div class="rx-chat__welcome">
+        <span class="rx-chat__hero" aria-hidden="true"><i class="bi bi-chat-dots"></i></span>
+        <h3 class="h5">How can I help you today?</h3>
+        <p class="text-body-secondary">Pick a question, or type your own below.</p>
+        <ul class="rx-chips justify-content-center" aria-label="Suggested questions">
+          @for (question of starters; track question) {
+            <li><button type="button" class="rx-chip" (click)="ask(question)">{{ question }}</button></li>
+          }
+        </ul>
+        <p class="rx-chat__privacy">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          Please do not type passwords or personal data. In this demo, answers come from a built-in help list.
+        </p>
+      </div>
+    } @else {
+      <ol class="rx-chat__list" aria-label="Messages">
+        @for (m of messages(); track m.id) {
+          <li>
+            <app-chat-bubble
+              [message]="m"
+              [showSuggestions]="m.id === lastReply()?.id && !thinking()"
+              (suggestionPicked)="ask($event)"
+            />
+          </li>
+        }
+      </ol>
+    }
+
+    @if (thinking()) {
+      <div class="rx-typing" role="status">
+        <span class="rx-typing__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>ResolveX Assistant is typing…</span>
+        <button type="button" class="rx-typing__stop" (click)="stop()">Stop</button>
+      </div>
+    }
+  </div>
+
+  <!-- Announces each reply ONCE. Tracking by id re-creates the paragraph for every new reply,
+       so even an identical answer is read out again. -->
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true">
+    @if (lastReply(); as reply) {
+      @for (r of [reply]; track r.id) {
+        <p>ResolveX Assistant: {{ r.text }}</p>
+      }
+    }
+  </div>
+
+  <form class="rx-chat__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="chat-input" class="visually-hidden">Your question</label>
+    <textarea
+      #field id="chat-input" class="form-control" rows="2" formControlName="message"
+      placeholder="Type your question…" autocomplete="off"
+      [class.is-invalid]="invalid"
+      [attr.aria-invalid]="invalid"
+      [attr.aria-describedby]="invalid ? 'chat-error' : 'chat-help'"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+
+    <button type="submit" class="btn btn-primary rx-chat__send" aria-label="Send message" [disabled]="thinking()">
+      <i class="bi bi-send" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Send</span>
+    </button>
+
+    <div class="rx-chat__foot">
+      @if (invalid) {
+        <span id="chat-error" class="text-danger small" role="alert">
+          @if (form.controls.message.hasError('maxlength')) {
+            Questions can be at most {{ maxLength }} characters.
+          } @else {
+            Type a question first.
+          }
+        </span>
+      } @else {
+        <span id="chat-help" class="form-text mt-0">Enter to send, Shift + Enter for a new line.</span>
+      }
+      <small class="text-body-secondary">{{ form.controls.message.value.length }} / {{ maxLength }}</small>
+    </div>
+  </form>
+</section>

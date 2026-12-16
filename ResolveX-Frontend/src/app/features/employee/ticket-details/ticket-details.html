@@ -1,0 +1,195 @@
+<nav aria-label="Breadcrumb" class="mb-3">
+  <a routerLink="/employee/tickets" class="text-decoration-none">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to My Tickets
+  </a>
+</nav>
+
+@if (notice()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-start" role="status">
+    <span>{{ notice() }}</span>
+    <button type="button" class="btn-close" aria-label="Dismiss message" (click)="notice.set('')"></button>
+  </div>
+}
+
+@let s = state();
+
+@if (s.status === 'error') {
+  <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+    <span>{{ s.message }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+  </div>
+}
+
+@if (detail(); as d) {
+  @let t = d.ticket;
+
+  <div [class.rx-stale]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+    <header class="rx-ticket-head">
+      <p class="rx-ticket-head__id">{{ t.id }}</p>
+      <h1 class="rx-ticket-head__title">{{ t.title }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <app-status-badge [status]="t.status" />
+        <app-priority-badge [priority]="t.priority" />
+        <span class="text-body-secondary small">Created {{ t.createdAt | timeAgo }}</span>
+      </div>
+    </header>
+
+    <div class="row g-4">
+      <!-- ===== Main column ===== -->
+      <div class="col-12 col-xl-8">
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="desc-title">
+          <h2 id="desc-title" class="h6 mb-2">Description</h2>
+          <p class="rx-prose mb-0">{{ t.description }}</p>
+
+          @if (t.attachments?.length) {
+            <h3 class="h6 mt-4">Attachments</h3>
+            <ul class="list-unstyled d-grid gap-2 mb-0">
+              @for (file of t.attachments ?? []; track file.name) {
+                <li class="d-flex align-items-center gap-2">
+                  <i class="bi bi-paperclip" aria-hidden="true"></i>
+                  <span class="text-break">{{ file.name }}</span>
+                  <small class="text-body-secondary">{{ file.size | fileSize }}</small>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="rx-card overflow-hidden mb-4" aria-labelledby="comments-title">
+          <div class="rx-panel__header">
+            <h2 id="comments-title" class="rx-panel__title">
+              Comments <span class="badge text-bg-light">{{ d.comments.length }}</span>
+            </h2>
+          </div>
+
+          <app-comment-list [comments]="d.comments" [currentUserId]="user()?.id ?? null" />
+
+          <div class="p-3 p-md-4 border-top">
+            @if (commentError()) {
+              <div class="alert alert-danger py-2" role="alert">{{ commentError() }}</div>
+            }
+            @if (commentsOpen()) {
+              <app-comment-form [submitting]="commentBusy()" (submitted)="onComment($event)" />
+            } @else {
+              <p class="text-body-secondary mb-0">
+                <i class="bi bi-lock" aria-hidden="true"></i> This ticket is closed, so new comments are disabled.
+              </p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Side column ===== -->
+      <div class="col-12 col-xl-4">
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="details-title">
+          <h2 id="details-title" class="h6 mb-3">Details</h2>
+          <dl class="rx-dl">
+            <dt>Category</dt>
+            <dd><i class="bi" [class]="d.categoryIcon" aria-hidden="true"></i> {{ d.categoryName }}</dd>
+            <dt>Department</dt>
+            <dd>{{ t.department }}</dd>
+            <dt>Assigned to</dt>
+                        @if (t.approval; as a) {
+              <dt>Approval</dt>
+              <dd>
+                <app-approval-badge [state]="a.state" />
+                @if (a.note) {
+                  <small class="d-block text-body-secondary mt-1">{{ a.note }}</small>
+                }
+              </dd>
+            }
+            <dd>
+              @if (t.assignedAgent; as agent) {
+                {{ agent }}
+              } @else {
+                <span class="text-body-secondary">Unassigned</span>
+              }
+            </dd>
+            <dt>Created</dt>
+            <dd>{{ t.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+            <dt>Updated</dt>
+            <dd>{{ t.updatedAt | timeAgo }}</dd>
+            @if (t.relatedAsset) {
+              <dt>Asset</dt>
+              <dd>{{ t.relatedAsset }}</dd>
+            }
+          </dl>
+        </section>
+
+        <!-- Reopen: only meaningful for resolved or closed tickets -->
+        @if (isFinished()) {
+          <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="reopen-title">
+            <h2 id="reopen-title" class="h6">Problem not fixed?</h2>
+            @if (reopen(); as r) {
+              @if (r.allowed) {
+                <p class="text-body-secondary small">You can reopen this ticket within {{ reopenDays }} days of its last update.</p>
+                <button
+                  type="button" class="btn btn-outline-primary w-100"
+                  aria-controls="reopen-form" [attr.aria-expanded]="reopenOpen()"
+                  (click)="toggleReopen()"
+                >
+                  {{ reopenOpen() ? 'Cancel' : 'Reopen ticket' }}
+                </button>
+
+                @if (reopenOpen()) {
+                  <form id="reopen-form" class="mt-3" [formGroup]="reopenForm" (ngSubmit)="submitReopen()" novalidate>
+                    @if (reopenError()) {
+                      <div class="alert alert-danger py-2" role="alert">{{ reopenError() }}</div>
+                    }
+                    <label for="reopen-reason" class="form-label">What is still wrong?</label>
+                    <textarea
+                      id="reopen-reason" class="form-control" rows="3" formControlName="reason"
+                      [class.is-invalid]="reasonInvalid"
+                      [attr.aria-invalid]="reasonInvalid"
+                      [attr.aria-describedby]="reasonInvalid ? 'reopen-reason-error' : null"
+                    ></textarea>
+                    @if (reasonInvalid) {
+                      <div id="reopen-reason-error" class="invalid-feedback">Please explain in 10 to 300 characters.</div>
+                    }
+                    <button type="submit" class="btn btn-primary w-100 mt-3" [disabled]="reopenBusy()">
+                      @if (reopenBusy()) {
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Reopening…
+                      } @else {
+                        Confirm reopen
+                      }
+                    </button>
+                  </form>
+                }
+              } @else {
+                <p class="text-body-secondary small mb-0">{{ r.reason }}</p>
+              }
+            }
+          </section>
+        }
+
+        <!-- Feedback: the saved rating, or the form -->
+        @if (t.feedback; as f) {
+          <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="feedback-title">
+            <h2 id="feedback-title" class="h6">Your feedback</h2>
+            <app-star-rating [value]="f.rating" [readOnly]="true" label="Your rating" />
+            @if (f.comment) {
+              <p class="rx-prose mt-2 mb-0">{{ f.comment }}</p>
+            }
+          </section>
+        } @else if (feedbackRule(); as fr) {
+          @if (fr.allowed) {
+            <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="feedback-title">
+              <h2 id="feedback-title" class="h6 mb-3">Rate this resolution</h2>
+              @if (feedbackError()) {
+                <div class="alert alert-danger py-2" role="alert">{{ feedbackError() }}</div>
+              }
+              <app-feedback-form [submitting]="feedbackBusy()" (submitted)="onFeedback($event)" />
+            </section>
+          }
+        }
+
+        <section class="rx-card p-3 p-md-4" aria-labelledby="history-title">
+          <h2 id="history-title" class="h6 mb-3">History</h2>
+          <app-history-timeline [entries]="d.history" />
+        </section>
+      </div>
+    </div>
+  </div>
+} @else if (s.status === 'loading') {
+  <app-loader message="Loading ticket…" />
+}

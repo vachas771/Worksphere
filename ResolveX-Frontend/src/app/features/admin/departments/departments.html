@@ -1,0 +1,169 @@
+<app-page-header
+  title="Departments"
+  subtitle="Where people work, and which mailboxes get notified about their requests."
+  actionLabel="Add department"
+  actionIcon="bi-plus-lg"
+  (action)="openAdd()"
+/>
+
+@if (notice()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-start" role="status">
+    <span>{{ notice() }}</span>
+    <button type="button" class="btn-close" aria-label="Dismiss message" (click)="notice.set('')"></button>
+  </div>
+}
+@if (actionError()) {
+  <div class="alert alert-danger" role="alert">{{ actionError() }}</div>
+}
+
+@if (formOpen()) {
+  <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="dept-form-title">
+    <h2 id="dept-form-title" class="h6 mb-3">{{ formTitle() }}</h2>
+    @if (formError()) {
+      <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="mb-3">
+        <label for="dept-name" class="form-label">Department name</label>
+        <input
+          #nameInput id="dept-name" type="text" class="form-control" formControlName="name" autocomplete="off"
+          [class.is-invalid]="nameInvalid"
+          [attr.aria-invalid]="nameInvalid"
+          [attr.aria-describedby]="nameInvalid ? 'dept-name-error' : null"
+        />
+        @if (nameInvalid) {
+          <div id="dept-name-error" class="invalid-feedback">{{ nameError() }}</div>
+        }
+      </div>
+
+      <!-- The list of emails is a FormArray. formArrayName links this block to it. -->
+      <fieldset class="mb-4" formArrayName="emails">
+        <legend class="form-label fs-6 mb-1">
+          Notification emails <span class="text-body-secondary">(optional, up to {{ maxEmails }})</span>
+        </legend>
+        <p id="emails-help" class="form-text mt-0 mb-2">Shared mailboxes for this department. They are saved for the email service added in a later phase.</p>
+
+        @for (control of form.controls.emails.controls; track control; let i = $index) {
+          <div class="input-group has-validation mb-2">
+            <input
+              #emailInput type="email" class="form-control" [formControlName]="i" autocomplete="off"
+              placeholder="team@company.com"
+              [attr.aria-label]="'Notification email ' + (i + 1)"
+              [class.is-invalid]="emailInvalid(i)"
+              [attr.aria-invalid]="emailInvalid(i)"
+            />
+            <button type="button" class="btn btn-outline-danger" [attr.aria-label]="'Remove notification email ' + (i + 1)" (click)="removeEmail(i)">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+            @if (emailInvalid(i)) {
+              <div class="invalid-feedback">Enter a valid email address.</div>
+            }
+          </div>
+        }
+
+        @if (form.controls.emails.hasError('duplicateValues')) {
+          <div class="text-danger small mb-2" role="alert">Each email can only be listed once.</div>
+        }
+
+        <button
+          #addEmailBtn type="button" class="btn btn-sm btn-outline-primary" aria-describedby="emails-help"
+          [disabled]="form.controls.emails.length >= maxEmails" (click)="addEmail()"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add email
+        </button>
+      </fieldset>
+
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Saving…
+          } @else {
+            Save department
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="rx-card overflow-hidden" aria-label="Department list">
+  @let s = state();
+
+  @if (s.status === 'error') {
+    <div class="alert alert-danger m-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <span>{{ s.message }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+    </div>
+  }
+
+  @if (lastRows(); as rows) {
+    <div class="table-responsive rx-table" [class.is-loading]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Departments with the number of active users and categories in each</caption>
+        <thead>
+          <tr>
+            <th scope="col">Department</th>
+            <th scope="col">Active users</th>
+            <th scope="col">Active categories</th>
+            <th scope="col" class="d-none d-lg-table-cell">Notification emails</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.id) {
+            <tr>
+              <td class="rx-subject fw-semibold text-break">{{ row.name }}</td>
+              <td>{{ row.userCount }}</td>
+              <td>{{ row.categoryCount }}</td>
+              <td class="d-none d-lg-table-cell">
+                @for (email of row.notificationEmails ?? []; track email) {
+                  <span class="badge text-bg-light me-1 text-break">{{ email }}</span>
+                } @empty {
+                  <span class="text-body-secondary">None</span>
+                }
+              </td>
+              <td>
+                @if (isActive(row)) {
+                  <span class="rx-state rx-state--active"><i class="bi bi-check-circle" aria-hidden="true"></i> Active</span>
+                } @else {
+                  <span class="rx-state rx-state--inactive"><i class="bi bi-slash-circle" aria-hidden="true"></i> Deactivated</span>
+                }
+              </td>
+              <td class="text-end">
+                <span class="d-inline-flex flex-wrap justify-content-end align-items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Edit ' + row.name" (click)="openEdit(row)">Edit</button>
+
+                  @if (isActive(row)) {
+                    <!-- Explain WHY it can't be deactivated, instead of a silently disabled button -->
+                    @if (blockReason(row); as reason) {
+                      <small class="rx-reason text-body-secondary text-start">{{ reason }}</small>
+                    } @else {
+                      <app-confirm-button
+                        label="Deactivate" [target]="row.name" [danger]="true"
+                        confirmText="Deactivate this department?"
+                        [busy]="busyId() === row.id" [disabled]="busyId() !== null"
+                        (confirmed)="setActive(row, false)"
+                      />
+                    }
+                  } @else {
+                    <button
+                      type="button" class="btn btn-sm btn-outline-primary"
+                      [attr.aria-label]="'Activate ' + row.name"
+                      [disabled]="busyId() !== null"
+                      (click)="setActive(row, true)"
+                    >Activate</button>
+                  }
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (s.status === 'loading') {
+    <app-loader message="Loading departments…" />
+  }
+</section>

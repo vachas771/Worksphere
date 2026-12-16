@@ -1,0 +1,98 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-auth {
+  display: grid; // CSS Grid
+  grid-template-columns: 1fr; // mobile: one column
+  min-height: 100vh;
+  min-height: 100dvh; // overrides the line above where supported (see notes)
+
+  // From 992px: two equal columns. `fr` = a fraction of the free space.
+  @include m.respond-to(lg) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  &__brand {
+    display: none; // hidden on mobile
+
+    @include m.respond-to(lg) {
+      display: flex; // Flexbox inside the Grid column
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    padding: 3rem;
+    background: t.$rx-navy;
+    color: #fff;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+
+    &--compact {
+      margin-bottom: 2rem;
+      color: t.$rx-navy;
+    }
+  }
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.625rem;
+    background: t.$rx-blue;
+    color: #fff;
+    font-size: 1.25rem;
+  }
+
+  &__tagline {
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  &__features li {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.85);
+
+    i {
+      color: #93c5fd;
+    }
+  }
+
+  &__footer {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &__panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    background: t.$rx-surface;
+  }
+
+  &__content {
+    width: 100%; // fill small screens...
+    max-width: 26rem; // ...but never stretch on large ones
+  }
+
+  &__heading {
+    margin-bottom: 0.25rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+}

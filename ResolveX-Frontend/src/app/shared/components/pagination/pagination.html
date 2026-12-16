@@ -1,0 +1,50 @@
+<div class="rx-pager">
+  <p class="rx-pager__summary" aria-live="polite">
+    @if (total() === 0) {
+      No results
+    } @else {
+      Showing <strong>{{ from() }}–{{ to() }}</strong> of <strong>{{ total() }}</strong>
+    }
+  </p>
+
+  <div class="rx-pager__size">
+    <label for="page-size" class="small">Rows per page</label>
+    <select id="page-size" class="form-select form-select-sm" (change)="onPageSizeChange($event)">
+      @for (size of pageSizeOptions(); track size) {
+        <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+      }
+    </select>
+  </div>
+
+  <nav aria-label="Pagination">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="page() === 1">
+        <button type="button" class="page-link" aria-label="Previous page" [disabled]="page() === 1" (click)="goTo(page() - 1)">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      @for (p of pages(); track $index) {
+        @if (p === null) {
+          <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+        } @else {
+          <li class="page-item" [class.active]="p === page()">
+            <button
+              type="button"
+              class="page-link"
+              [attr.aria-label]="'Page ' + p"
+              [attr.aria-current]="p === page() ? 'page' : null"
+              (click)="goTo(p)"
+            >{{ p }}</button>
+          </li>
+        }
+      }
+
+      <li class="page-item" [class.disabled]="page() === totalPages()">
+        <button type="button" class="page-link" aria-label="Next page" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>

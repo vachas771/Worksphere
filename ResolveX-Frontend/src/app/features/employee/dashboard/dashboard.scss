@@ -1,0 +1,132 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+// ----- Card header row (title left, action right) -----
+.rx-panel__header {
+  @include m.flex-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid t.$rx-border;
+}
+
+.rx-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.rx-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: t.$rx-blue;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:disabled {
+    color: t.$rx-muted;
+    cursor: default;
+  }
+}
+
+.rx-ticket-link {
+  color: t.$rx-navy;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: t.$rx-blue;
+    text-decoration: underline;
+  }
+}
+
+// ----- Quick action icon -----
+.rx-quick__icon {
+  @include m.flex-center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  background: var(--rx-accent-bg-strong);
+  color: var(--rx-accent-text);
+  font-size: 1.15rem;
+}
+
+// ----- Notification feed -----
+.rx-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li:last-child .rx-feed__item {
+    border-bottom: 0;
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-bottom: 1px solid t.$rx-border;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--rx-bg);
+    }
+
+    &.is-unread {
+      background: var(--rx-accent-bg);
+    }
+  }
+
+  &__icon {
+    @include m.flex-center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: var(--rx-accent-bg-strong);
+    color: var(--rx-accent-text);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0; // allows long text to wrap instead of stretching the row
+  }
+
+  &__title {
+    color: t.$rx-text;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__text {
+    color: var(--rx-text-soft);
+    font-size: 0.8125rem;
+  }
+
+  &__time {
+    margin-top: 0.125rem;
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4rem;
+    border-radius: 50%;
+    background: t.$rx-blue;
+  }
+}

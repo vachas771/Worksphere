@@ -1,0 +1,25 @@
+<article class="rx-bubble" [class.rx-bubble--user]="isUser()" [class.rx-bubble--error]="message().error">
+  <span class="rx-bubble__avatar" aria-hidden="true"><i class="bi" [class]="isUser() ? 'bi-person' : 'bi-robot'"></i></span>
+
+  <div class="rx-bubble__body">
+    <p class="rx-bubble__meta">
+      <span class="rx-bubble__who">{{ speaker() }}</span>
+      <time [attr.datetime]="message().at">{{ message().at | date: 'h:mm a' }}</time>
+    </p>
+
+    <!-- {{ }} escapes HTML, so a message containing <script> is shown as plain text -->
+    <p class="rx-bubble__text">{{ message().text }}</p>
+
+    @if (message().action; as action) {
+      <a class="btn btn-sm btn-outline-primary rx-bubble__action" [routerLink]="action.route">{{ action.label }}</a>
+    }
+
+    @if (showSuggestions() && message().suggestions?.length) {
+      <ul class="rx-chips rx-bubble__chips" aria-label="Suggested questions">
+        @for (suggestion of message().suggestions ?? []; track suggestion) {
+          <li><button type="button" class="rx-chip" (click)="suggestionPicked.emit(suggestion)">{{ suggestion }}</button></li>
+        }
+      </ul>
+    }
+  </div>
+</article>

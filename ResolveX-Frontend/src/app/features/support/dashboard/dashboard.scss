@@ -1,0 +1,16 @@
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-quick__icon {
+  @include m.flex-center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  background: var(--rx-accent-bg-strong);
+  color: var(--rx-accent-text);
+  font-size: 1.15rem;
+}

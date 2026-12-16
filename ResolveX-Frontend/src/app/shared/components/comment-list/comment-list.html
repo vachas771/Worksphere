@@ -1,0 +1,25 @@
+@if (comments().length === 0) {
+  <p class="p-4 text-center text-body-secondary mb-0">No comments yet. Start the conversation below.</p>
+} @else {
+  <ul class="rx-comments">
+    @for (c of comments(); track c.id) {
+      <li class="rx-comment" [class.is-mine]="isMine(c)">
+        <span class="rx-avatar" [class.is-staff]="c.authorRole !== 'employee'" aria-hidden="true">{{ initials(c.authorName) }}</span>
+        <div class="rx-comment__body">
+          <div class="rx-comment__meta">
+            <strong>{{ c.authorName }}</strong>
+            @if (c.authorRole !== 'employee') {
+              <span class="badge text-bg-primary">{{ roleLabels[c.authorRole] }}</span>
+            }
+            @if (c.internal) {
+              <span class="badge text-bg-warning">Internal note</span>
+            }
+            <span class="text-body-secondary small">{{ c.createdAt | timeAgo }}</span>
+          </div>
+          <!-- {{ }} escapes HTML, so a comment containing <script> is shown as plain text -->
+          <p class="rx-comment__text">{{ c.message }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+}

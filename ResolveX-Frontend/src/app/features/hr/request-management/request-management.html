@@ -1,0 +1,313 @@
+<nav aria-label="Breadcrumb" class="mb-3">
+  <a routerLink="/hr/requests" class="text-decoration-none">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
+  </a>
+</nav>
+
+@if (notice()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-start" role="status">
+    <span>{{ notice() }}</span>
+    <button type="button" class="btn-close" aria-label="Dismiss message" (click)="notice.set('')"></button>
+  </div>
+}
+
+@let s = state();
+
+@if (s.status === 'error') {
+  <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+    <span>{{ s.message }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+  </div>
+}
+
+@if (detail(); as d) {
+  @let t = d.row.ticket;
+
+  <div [class.rx-stale]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+    <header class="rx-ticket-head">
+      <p class="rx-ticket-head__id">{{ t.id }} · {{ d.row.categoryName }}</p>
+      <h1 class="rx-ticket-head__title">{{ t.title }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <app-status-badge [status]="t.status" />
+        <app-priority-badge [priority]="t.priority" />
+        @if (t.approval; as approval) {
+          <app-approval-badge [state]="approval.state" />
+        }
+        <app-sla-badge [sla]="d.row.sla" />
+        <span class="text-body-secondary small">Requested by {{ d.row.requesterName }} · {{ t.createdAt | timeAgo }}</span>
+      </div>
+    </header>
+
+    <div class="row g-4">
+      <!-- ===== Main column ===== -->
+      <div class="col-12 col-xl-8">
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="desc-title">
+          <h2 id="desc-title" class="h6 mb-2">Description</h2>
+          <p class="rx-prose mb-0">{{ t.description }}</p>
+
+          @if (t.attachments?.length) {
+            <h3 class="h6 mt-4">Attachments</h3>
+            <ul class="list-unstyled d-grid gap-2 mb-0">
+              @for (file of t.attachments ?? []; track file.name) {
+                <li class="d-flex align-items-center gap-2">
+                  <i class="bi bi-paperclip" aria-hidden="true"></i>
+                  <span class="text-break">{{ file.name }}</span>
+                  <small class="text-body-secondary">{{ file.size | fileSize }}</small>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="rx-card overflow-hidden mb-4" aria-labelledby="comments-title">
+          <div class="rx-panel__header">
+            <h2 id="comments-title" class="rx-panel__title">
+              Conversation <span class="badge text-bg-light">{{ d.comments.length }}</span>
+            </h2>
+          </div>
+
+          <app-comment-list [comments]="d.comments" [currentUserId]="user()?.id ?? null" />
+
+          <div class="p-3 p-md-4 border-top">
+            @if (commentError()) {
+              <div class="alert alert-danger py-2" role="alert">{{ commentError() }}</div>
+            }
+
+            @if (commentsOpen()) {
+              <div class="rx-segment" role="group" aria-label="Who can read this message">
+                <button type="button" [attr.aria-pressed]="mode() === 'public'" (click)="mode.set('public')">
+                  <i class="bi bi-person-lines-fill" aria-hidden="true"></i> Reply to employee
+                </button>
+                <button type="button" [attr.aria-pressed]="mode() === 'internal'" (click)="mode.set('internal')">
+                  <i class="bi bi-lock" aria-hidden="true"></i> Internal note
+                </button>
+              </div>
+
+              @if (mode() === 'internal') {
+                <p class="rx-hint rx-hint--internal"><i class="bi bi-eye-slash" aria-hidden="true"></i> Only HR and IT staff can see internal notes.</p>
+              } @else {
+                <p class="rx-hint"><i class="bi bi-eye" aria-hidden="true"></i> {{ d.row.requesterName }} will see this reply.</p>
+              }
+
+              <app-comment-form
+                [label]="formLabels().label"
+                [placeholder]="formLabels().placeholder"
+                [submitLabel]="formLabels().submit"
+                [submitting]="commentBusy()"
+                (submitted)="onComment($event)"
+              />
+            } @else {
+              <p class="text-body-secondary mb-0">
+                <i class="bi bi-lock" aria-hidden="true"></i> This request is closed, so new comments are disabled.
+              </p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Side column ===== -->
+      <div class="col-12 col-xl-4">
+        <!-- Approval: shown only for requests that need it -->
+        @if (t.approval; as approval) {
+          <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="approval-title">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 id="approval-title" class="h6 mb-0">Approval</h2>
+              <app-approval-badge [state]="approval.state" />
+            </div>
+
+            @if (approval.state === 'pending') {
+              @if (approvalRule(); as rule) {
+                @if (rule.allowed) {
+                  @if (decisionError()) {
+                    <div class="alert alert-danger py-2" role="alert">{{ decisionError() }}</div>
+                  }
+                  <form id="approval-form" [formGroup]="approvalForm" novalidate>
+                    <label for="approval-note" class="form-label">
+                      Decision note <span class="text-body-secondary">(required to reject)</span>
+                    </label>
+                    <textarea
+                      id="approval-note" class="form-control" rows="3" formControlName="note"
+                      placeholder="Why is this approved or rejected? The employee will see it."
+                      [class.is-invalid]="approvalNoteInvalid"
+                      [attr.aria-invalid]="approvalNoteInvalid"
+                      [attr.aria-describedby]="approvalNoteInvalid ? 'approval-note-error' : null"
+                    ></textarea>
+                    @if (approvalNoteInvalid) {
+                      <div id="approval-note-error" class="invalid-feedback">
+                        @if (approvalForm.controls.note.hasError('maxlength')) {
+                          Notes can be at most 300 characters.
+                        } @else {
+                          Please give a reason of at least {{ minNote }} characters to reject a request.
+                        }
+                      </div>
+                    }
+                    <div class="d-flex gap-2 mt-3">
+                      <button type="button" class="btn btn-success flex-fill" [disabled]="decisionBusy()" (click)="decide('approved')">
+                        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
+                      </button>
+                      <button type="button" class="btn btn-outline-danger flex-fill" [disabled]="decisionBusy()" (click)="decide('rejected')">
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <p class="text-body-secondary small mb-0">{{ rule.reason }}</p>
+                }
+              }
+            } @else {
+              <p class="small mb-1">
+                {{ approval.state === 'approved' ? 'Approved' : 'Rejected' }} by <strong>{{ approval.decidedBy }}</strong>
+                · {{ approval.decidedAt | timeAgo }}
+              </p>
+              @if (approval.note) {
+                <p class="rx-prose small text-body-secondary mb-0">{{ approval.note }}</p>
+              }
+            }
+          </section>
+        }
+
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="details-title">
+          <h2 id="details-title" class="h6 mb-3">Details</h2>
+          <dl class="rx-dl">
+            <dt>Requester</dt>
+            <dd>{{ d.row.requesterName }}</dd>
+            <dt>Type</dt>
+            <dd><i class="bi" [class]="d.categoryIcon" aria-hidden="true"></i> {{ d.row.categoryName }}</dd>
+            <dt>Department</dt>
+            <dd>{{ t.department }}</dd>
+            <dt>Assigned to</dt>
+            <dd>
+              @if (t.assignedAgent; as agent) {
+                {{ agent }}
+              } @else {
+                <span class="text-body-secondary">Unassigned</span>
+              }
+            </dd>
+            <dt>SLA</dt>
+            <dd>
+              Target {{ d.row.sla.targetHours }}h, due {{ d.row.sla.dueAt | date: 'd MMM, h:mm a' }}
+              <div
+                class="progress rx-bar mt-1" role="progressbar" aria-label="SLA time used"
+                aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="d.row.sla.percentUsed"
+              >
+                <div class="progress-bar" [class.bg-danger]="d.row.sla.state === 'breached' || d.row.sla.state === 'missed'" [style.width.%]="d.row.sla.percentUsed"></div>
+              </div>
+            </dd>
+            <dt>Created</dt>
+            <dd>{{ t.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+            <dt>Updated</dt>
+            <dd>{{ t.updatedAt | timeAgo }}</dd>
+            @if (t.relatedAsset) {
+              <dt>Asset</dt>
+              <dd>{{ t.relatedAsset }}</dd>
+            }
+          </dl>
+        </section>
+
+        <!-- Assignment -->
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="assign-title">
+          <h2 id="assign-title" class="h6 mb-3">Assignment</h2>
+          @if (assignRule(); as rule) {
+            @if (rule.allowed) {
+              @if (assignError()) {
+                <div class="alert alert-danger py-2" role="alert">{{ assignError() }}</div>
+              }
+              @if (!isMine()) {
+                <button type="button" class="btn btn-primary w-100 mb-3" [disabled]="assignBusy()" (click)="assignToMe()">
+                  <i class="bi bi-person-check me-2" aria-hidden="true"></i>Assign to me
+                </button>
+              }
+              <form [formGroup]="assignForm" (ngSubmit)="onAssignSubmit()" novalidate>
+                <label for="agent-select" class="form-label">{{ t.assignedAgent ? 'Reassign to' : 'Assign to another agent' }}</label>
+                <div class="input-group has-validation">
+                  <select
+                    id="agent-select" class="form-select" formControlName="agent"
+                    [class.is-invalid]="agentInvalid" [attr.aria-invalid]="agentInvalid"
+                  >
+                    <option value="" disabled>Select an agent</option>
+                    @for (agent of d.agents; track agent.id) {
+                      <option [value]="agent.fullName">{{ agent.fullName }}</option>
+                    }
+                  </select>
+                  <button type="submit" class="btn btn-outline-primary" [disabled]="assignBusy()">Assign</button>
+                  @if (agentInvalid) {
+                    <div class="invalid-feedback">Please choose an agent.</div>
+                  }
+                </div>
+              </form>
+            } @else {
+              <p class="text-body-secondary small mb-0">{{ rule.reason }}</p>
+            }
+          }
+        </section>
+
+        <!-- Status update -->
+        <section class="rx-card p-3 p-md-4 mb-4" aria-labelledby="status-title">
+          <h2 id="status-title" class="h6 mb-3">Update status</h2>
+          @if (statusRule(); as rule) {
+            @if (rule.allowed) {
+              @if (statusError()) {
+                <div class="alert alert-danger py-2" role="alert">{{ statusError() }}</div>
+              }
+              @if (approvalPending()) {
+                <p class="small text-body-secondary">In Progress and Resolved unlock after this request is approved.</p>
+              }
+              <form id="status-form" [formGroup]="statusForm" (ngSubmit)="onStatusSubmit()" novalidate>
+                <div class="mb-3">
+                  <label for="status-select" class="form-label">New status</label>
+                  <select
+                    id="status-select" class="form-select" formControlName="status"
+                    [class.is-invalid]="statusInvalid" [attr.aria-invalid]="statusInvalid"
+                  >
+                    <option value="" disabled>Select a status</option>
+                    @for (next of nextStatuses(); track next) {
+                      <option [value]="next">{{ statusLabels[next] }}</option>
+                    }
+                  </select>
+                  @if (statusInvalid) {
+                    <div class="invalid-feedback">Please choose a new status.</div>
+                  }
+                </div>
+
+                <div class="mb-3">
+                  <label for="status-note" class="form-label">
+                    Note
+                    <span class="text-body-secondary">({{ noteRequired() ? 'required' : 'optional' }})</span>
+                  </label>
+                  <textarea
+                    id="status-note" class="form-control" rows="3" formControlName="note"
+                    placeholder="What was done, or what are you waiting for?"
+                    [class.is-invalid]="noteInvalid" [attr.aria-invalid]="noteInvalid"
+                    [attr.aria-describedby]="noteInvalid ? 'status-note-error' : null"
+                  ></textarea>
+                  @if (noteInvalid) {
+                    <div id="status-note-error" class="invalid-feedback">
+                      Add a note of at least {{ minNote }} characters (up to 300).
+                    </div>
+                  }
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" [disabled]="statusBusy()">
+                  @if (statusBusy()) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Updating…
+                  } @else {
+                    Update status
+                  }
+                </button>
+              </form>
+            } @else {
+              <p class="text-body-secondary small mb-0">{{ rule.reason }}</p>
+            }
+          }
+        </section>
+
+        <section class="rx-card p-3 p-md-4" aria-labelledby="history-title">
+          <h2 id="history-title" class="h6 mb-3">History</h2>
+          <app-history-timeline [entries]="d.history" />
+        </section>
+      </div>
+    </div>
+  </div>
+} @else if (s.status === 'loading') {
+  <app-loader message="Loading request…" />
+}

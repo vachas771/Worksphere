@@ -1,0 +1,20 @@
+<!-- The buttons always exist (the browser hides a closed dialog), so `autofocus` works when
+     showModal() runs. The SAFER choice, "stay", is first and is focused first. -->
+<dialog
+  #dialog class="rx-dialog"
+  aria-labelledby="rx-dialog-title" aria-describedby="rx-dialog-message"
+  (cancel)="onCancel($event)" (click)="onClick($event)"
+>
+  <div class="rx-dialog__panel">
+    <h2 id="rx-dialog-title" class="rx-dialog__title">{{ request()?.title }}</h2>
+    <p id="rx-dialog-message" class="rx-dialog__message">{{ request()?.message }}</p>
+    <div class="rx-dialog__actions">
+      <button type="button" class="btn btn-outline-secondary" autofocus (click)="answer(false)">{{ request()?.cancelLabel }}</button>
+      <button
+        type="button" class="btn"
+        [class.btn-danger]="request()?.danger" [class.btn-primary]="!request()?.danger"
+        (click)="answer(true)"
+      >{{ request()?.confirmLabel }}</button>
+    </div>
+  </div>
+</dialog>

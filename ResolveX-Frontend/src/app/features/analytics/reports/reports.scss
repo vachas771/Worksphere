@@ -1,0 +1,22 @@
+@use '../../../../styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Dim the page while a new period loads.
+.rx-stale {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.rx-note {
+  margin: 1.5rem 0 0;
+  color: t.$rx-muted;
+  font-size: 0.8125rem;
+}

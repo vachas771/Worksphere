@@ -1,0 +1,147 @@
+<app-page-header title="All Tickets" subtitle="Every ticket across IT Support and HR. Open a ticket in its team workspace to act on it." />
+
+<section class="rx-card overflow-hidden" aria-label="Ticket list">
+  <form class="rx-filters rx-filters--5" [formGroup]="filters" role="search">
+    <div>
+      <label for="all-search" class="form-label small mb-1">Search</label>
+      <div class="input-group">
+        <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+        <input id="all-search" type="search" class="form-control" formControlName="search"
+               placeholder="ID, subject, requester or agent" autocomplete="off" />
+      </div>
+    </div>
+
+    <div>
+      <label for="all-team" class="form-label small mb-1">Team</label>
+      <select id="all-team" class="form-select" formControlName="team">
+        @for (option of teamOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="all-status" class="form-label small mb-1">Status</label>
+      <select id="all-status" class="form-select" formControlName="status">
+        @for (option of statusOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="all-priority" class="form-label small mb-1">Priority</label>
+      <select id="all-priority" class="form-select" formControlName="priority">
+        @for (option of priorityOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-outline-primary" [disabled]="!hasFilters()" (click)="clearFilters()">Clear</button>
+  </form>
+
+  @let s = state();
+
+  @if (s.status === 'error') {
+    <div class="alert alert-danger m-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <span>{{ s.message }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+    </div>
+  }
+
+  @if (lastPage(); as p) {
+    @if (p.total === 0) {
+      <div class="p-5 text-center">
+        <i class="bi bi-search fs-1 text-body-secondary" aria-hidden="true"></i>
+        <h2 class="h6 mt-2">No tickets match your filters</h2>
+        <button type="button" class="btn btn-outline-primary mt-2" (click)="clearFilters()">Clear filters</button>
+      </div>
+    } @else {
+      <div class="table-responsive rx-table" [class.is-loading]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">All tickets. Use the column headers to sort.</caption>
+          <thead>
+            <tr>
+              @for (col of columns; track col.field) {
+                <th scope="col" [attr.aria-sort]="ariaSort(col.field)" [class]="hideClass(col.field)">
+                  <button type="button" class="rx-sort" (click)="sortBy(col.field)">
+                    {{ col.label }}
+                    <i class="bi" [class]="sortIcon(col.field)" aria-hidden="true"></i>
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of p.items; track row.ticket.id) {
+              <tr>
+                <td class="fw-semibold text-nowrap">{{ row.ticket.id }}</td>
+                <td class="rx-subject">
+                  <span class="fw-medium text-break">{{ row.ticket.title }}</span>
+                  <small class="d-block text-body-secondary">{{ teamLabels[row.team] }} · {{ row.categoryName }}</small>
+
+                  <!-- The details live INSIDE the cell, so no table-wide colspan is needed -->
+                  <button
+                    type="button" class="btn btn-link btn-sm p-0 mt-1"
+                    [attr.aria-expanded]="isOpen(row.ticket.id)"
+                    [attr.aria-controls]="isOpen(row.ticket.id) ? 'detail-' + row.ticket.id : null"
+                    (click)="toggle(row.ticket.id)"
+                  >{{ isOpen(row.ticket.id) ? 'Hide details' : 'Show details' }}</button>
+
+                  @if (isOpen(row.ticket.id)) {
+                    <div class="rx-detail" [id]="'detail-' + row.ticket.id">
+                      <p class="rx-prose mb-2">{{ row.ticket.description }}</p>
+                      <dl class="rx-dl">
+                        <dt>Requester</dt>
+                        <dd>{{ row.requesterName }}</dd>
+                        <dt>Department</dt>
+                        <dd>{{ row.ticket.department }}</dd>
+                        <dt>Created</dt>
+                        <dd>{{ row.ticket.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+                        @if (row.ticket.approval; as approval) {
+                          <dt>Approval</dt>
+                          <dd>
+                            <app-approval-badge [state]="approval.state" />
+                            @if (approval.note) {
+                              <small class="d-block text-body-secondary mt-1">{{ approval.note }}</small>
+                            }
+                          </dd>
+                        }
+                      </dl>
+                      <a class="small" [routerLink]="workspaceLink(row)">
+                        Open in the {{ teamLabels[row.team] }} workspace <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                      </a>
+                    </div>
+                  }
+                </td>
+                <td [class]="hideClass('requester')">{{ row.requesterName }}</td>
+                <td><app-priority-badge [priority]="row.ticket.priority" /></td>
+                <td><app-status-badge [status]="row.ticket.status" /></td>
+                <td><app-sla-badge [sla]="row.sla" /></td>
+                <td [class]="hideClass('assignedAgent')">
+                  @if (row.ticket.assignedAgent; as agent) {
+                    {{ agent }}
+                  } @else {
+                    <span class="text-body-secondary">Unassigned</span>
+                  }
+                </td>
+                <td class="text-nowrap" [class]="hideClass('updatedAt')">{{ row.ticket.updatedAt | timeAgo }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-pagination
+        [page]="p.page"
+        [pageSize]="p.pageSize"
+        [total]="p.total"
+        (pageChange)="setPage($event)"
+        (pageSizeChange)="setPageSize($event)"
+      />
+    }
+  } @else if (s.status === 'loading') {
+    <app-loader message="Loading tickets…" />
+  }
+</section>

@@ -1,0 +1,31 @@
+@use 'sass:list';
+@use '../../../../styles/tokens' as t;
+
+$approval-tones: (
+  'pending': t.$pair-amber,
+  'approved': t.$pair-green,
+  'rejected': t.$pair-red,
+);
+
+:host {
+  display: inline-block;
+}
+
+.rx-approval {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@each $name, $pair in $approval-tones {
+  .rx-approval--#{$name} {
+    background: list.nth($pair, 1);
+    color: list.nth($pair, 2);
+  }
+}

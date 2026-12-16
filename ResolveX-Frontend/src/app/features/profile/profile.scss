@@ -1,0 +1,20 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-profile__avatar {
+  @include m.flex-center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #172554;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+fieldset {
+  min-width: 0; // browsers give a fieldset a content-sized minimum width by default
+}

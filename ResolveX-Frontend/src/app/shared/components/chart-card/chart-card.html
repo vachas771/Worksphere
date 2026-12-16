@@ -1,0 +1,57 @@
+<section class="rx-card rx-chart p-3 p-md-4" [attr.aria-labelledby]="uid + '-title'">
+  <div class="rx-chart__head">
+    <h3 [id]="uid + '-title'" class="rx-chart__title">{{ heading }}</h3>
+    <button
+      type="button" class="rx-chart__toggle"
+      [attr.aria-expanded]="showTable()"
+      [attr.aria-controls]="showTable() ? uid + '-table' : null"
+      (click)="toggleTable()"
+    >
+      <i class="bi" [class]="showTable() ? 'bi-bar-chart' : 'bi-table'" aria-hidden="true"></i>
+      {{ showTable() ? 'Show chart' : 'View as table' }}
+    </button>
+  </div>
+
+  @if (summary) {
+    <p [id]="uid + '-summary'" class="rx-chart__summary">{{ summary }}</p>
+  }
+
+  @if (isEmpty) {
+    <p class="rx-chart__empty">No data for this period.</p>
+  }
+
+  <!-- The canvas must ALWAYS exist (ngAfterViewInit needs it), so it is hidden, never removed -->
+  <div class="rx-chart__canvas" [hidden]="isEmpty || showTable()">
+    <canvas
+      #canvas role="img"
+      [attr.aria-label]="heading"
+      [attr.aria-describedby]="summary ? uid + '-summary' : null"
+    ></canvas>
+  </div>
+
+  @if (showTable() && !isEmpty) {
+    <div class="table-responsive" [id]="uid + '-table'">
+      <table class="table table-sm align-middle mb-0">
+        <caption class="visually-hidden">{{ heading }}: the same data as a table</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ categoryLabel }}</th>
+            @for (s of series; track s.label) {
+              <th scope="col" class="text-end">{{ s.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tableRows; track row.label) {
+            <tr>
+              <th scope="row" class="fw-normal">{{ row.label }}</th>
+              @for (value of row.values; track $index) {
+                <td class="text-end">{{ value }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

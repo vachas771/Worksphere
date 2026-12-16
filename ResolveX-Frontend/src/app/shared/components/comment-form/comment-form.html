@@ -1,0 +1,33 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <label for="comment" class="form-label">{{ label() }}</label>
+  <textarea
+    id="comment" class="form-control" rows="3" formControlName="message"
+    [placeholder]="placeholder()"
+    (keydown.control.enter)="onSubmit()"
+    (keydown.meta.enter)="onSubmit()"
+    [class.is-invalid]="invalid"
+    [attr.aria-invalid]="invalid"
+    [attr.aria-describedby]="invalid ? 'comment-error' : 'comment-help'"
+  ></textarea>
+
+  @if (invalid) {
+    <div id="comment-error" class="invalid-feedback">
+      @if (form.controls.message.hasError('maxlength')) {
+        A comment can be at most {{ maxLength }} characters.
+      } @else {
+        Please write a comment before sending.
+      }
+    </div>
+  }
+
+  <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+    <small id="comment-help" class="form-text mb-0">Ctrl + Enter to send. {{ form.controls.message.value.length }} / {{ maxLength }}</small>
+    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+      @if (submitting()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…
+      } @else {
+        <i class="bi bi-send me-2" aria-hidden="true"></i>{{ submitLabel() }}
+      }
+    </button>
+  </div>
+</form>

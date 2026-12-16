@@ -1,0 +1,75 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+// Filter bar: CSS Grid, stacked on phones, four columns from 768px.
+.rx-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid t.$rx-border;
+
+  @include m.respond-to(md) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+// Dim the table while the next result loads.
+.rx-table {
+  transition: opacity 0.15s ease;
+
+  &.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+    cursor: progress;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+th {
+  white-space: nowrap;
+}
+
+.rx-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  i {
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    color: t.$rx-blue;
+  }
+}
+
+// ATTRIBUTE SELECTOR: styles whichever header is currently sorted.
+th[aria-sort='ascending'],
+th[aria-sort='descending'] {
+  color: t.$rx-navy;
+
+  .rx-sort i {
+    color: t.$rx-blue;
+  }
+}
+
+.rx-subject {
+  min-width: 13rem;
+}

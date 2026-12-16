@@ -1,0 +1,79 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+// ----- Drop zone -----
+.rx-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed t.$rx-border;
+  border-radius: t.$rx-radius-lg;
+  background: t.$rx-bg;
+  color: t.$rx-muted;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  i {
+    color: t.$rx-blue;
+    font-size: 1.75rem;
+  }
+
+  // `:focus-within` matches when ANY child has focus: here, the Browse button.
+  // `.is-dragging` is added by FileDropDirective through @HostBinding.
+  &:focus-within,
+  &.is-dragging {
+    border-color: t.$rx-blue;
+    background: var(--rx-accent-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// ----- Attached files -----
+.rx-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid t.$rx-border;
+  border-radius: t.$rx-radius;
+  background: t.$rx-surface;
+
+  &.has-error {
+    border-color: t.$rx-danger;
+    background: var(--rx-danger-bg);
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0; // required, or the ellipsis below never kicks in
+  }
+
+  &__name {
+    @include m.truncate; // one line with an ellipsis
+    font-weight: 500;
+  }
+
+  &__error {
+    color: t.$rx-danger;
+  }
+}

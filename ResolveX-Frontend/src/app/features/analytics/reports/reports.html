@@ -1,0 +1,139 @@
+<app-page-header
+  title="Reports"
+  subtitle="Ticket volume, workload and resolution times across every team."
+  actionLabel="Export CSV"
+  actionIcon="bi-download"
+  (action)="exportCsv()"
+/>
+
+@if (notice()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-start" role="status">
+    <span>{{ notice() }}</span>
+    <button type="button" class="btn-close" aria-label="Dismiss message" (click)="notice.set('')"></button>
+  </div>
+}
+
+<!-- ===== Period ===== -->
+<form class="rx-card p-3 p-md-4 mb-4" [formGroup]="form" aria-label="Report period">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="report-period" class="form-label small mb-1">Period</label>
+      <select id="report-period" class="form-select" formControlName="preset">
+        @for (p of presets; track p.value) {
+          <option [value]="p.value">{{ p.label }}</option>
+        }
+        <option value="custom">Custom range…</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-3">
+      <label for="report-from" class="form-label small mb-1">From</label>
+      <input
+        id="report-from" type="date" class="form-control" formControlName="from"
+        [class.is-invalid]="rangeInvalid" [attr.aria-invalid]="rangeInvalid"
+        [attr.aria-describedby]="rangeInvalid ? 'report-range-error' : 'report-range-help'"
+      />
+    </div>
+
+    <div class="col-6 col-md-3">
+      <label for="report-to" class="form-label small mb-1">To</label>
+      <input
+        id="report-to" type="date" class="form-control" formControlName="to"
+        [class.is-invalid]="rangeInvalid" [attr.aria-invalid]="rangeInvalid"
+        [attr.aria-describedby]="rangeInvalid ? 'report-range-error' : 'report-range-help'"
+      />
+    </div>
+
+    <div class="col-12 col-md-2 d-grid">
+      <button type="button" class="btn btn-outline-primary" (click)="refresh()">
+        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (rangeInvalid) {
+    <div id="report-range-error" class="text-danger small mt-2" role="alert">The start date must be on or before the end date.</div>
+  } @else {
+    <div id="report-range-help" class="form-text">Choose "Custom range" to pick dates. Leave a date empty for no limit.</div>
+  }
+</form>
+
+@let s = state();
+
+@if (s.status === 'error') {
+  <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+    <span>{{ s.message }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="refresh()">Try again</button>
+  </div>
+}
+
+@if (lastReport(); as r) {
+  <div [class.rx-stale]="s.status === 'loading'" [attr.aria-busy]="s.status === 'loading'">
+    <p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+    <h2 class="visually-hidden">Key figures</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl">
+        <app-stat-card label="Total tickets" [value]="r.kpis.total" icon="bi-ticket-perforated" tone="primary" hint="Raised in this period" />
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <app-stat-card label="Still open" [value]="r.kpis.open" icon="bi-folder2-open" tone="warning" hint="Not yet resolved" />
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <app-stat-card
+          label="Completed" [value]="r.kpis.completed" icon="bi-check2-circle" tone="success"
+          [hint]="pct(r.kpis.resolutionRate) + ' of tickets · ' + r.kpis.rejected + ' rejected'"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <app-stat-card label="Avg resolution time" [value]="hours(r.kpis.avgResolutionHours)" icon="bi-hourglass-split" tone="neutral" hint="Completed tickets only" />
+      </div>
+      <div class="col-12 col-sm-6 col-xl">
+        <app-stat-card label="SLA met" [value]="pct(r.kpis.slaMetPercent)" icon="bi-stopwatch" tone="success" hint="Completed within target" />
+      </div>
+    </div>
+
+    <h2 class="visually-hidden">Charts</h2>
+    @if (charts(); as c) {
+      <div class="row g-4">
+        <div class="col-12">
+          <app-chart-card
+            heading="Monthly ticket trend" type="line" categoryLabel="Month" valueTitle="Tickets"
+            [labels]="c.monthly.labels" [series]="c.monthly.series" [summary]="c.monthly.summary"
+          />
+        </div>
+        <div class="col-12 col-xl-6">
+          <app-chart-card
+            heading="Tickets by department" type="bar" [horizontal]="true" categoryLabel="Department" valueTitle="Tickets"
+            [labels]="c.department.labels" [series]="c.department.series" [summary]="c.department.summary"
+          />
+        </div>
+        <div class="col-12 col-xl-6">
+          <app-chart-card
+            heading="Tickets by priority" type="doughnut" categoryLabel="Priority"
+            [labels]="c.priority.labels" [series]="c.priority.series" [summary]="c.priority.summary"
+          />
+        </div>
+        <div class="col-12 col-xl-6">
+          <app-chart-card
+            heading="Tickets by status" type="bar" [horizontal]="true" categoryLabel="Status" valueTitle="Tickets"
+            [labels]="c.status.labels" [series]="c.status.series" [summary]="c.status.summary"
+          />
+        </div>
+        <div class="col-12 col-xl-6">
+          <app-chart-card
+            heading="Average resolution time" type="bar" categoryLabel="Priority" valueTitle="Hours"
+            [labels]="c.resolution.labels" [series]="c.resolution.series" [summary]="c.resolution.summary"
+          />
+        </div>
+      </div>
+    }
+
+    <p class="rx-note">
+      Tickets are included by the date they were created. "Completed" means resolved or closed, and
+      rejected requests are not counted as completed. Demo data: live tickets plus a generated archive of earlier months.
+    </p>
+  </div>
+} @else if (s.status === 'loading') {
+  <app-loader message="Building your report…" />
+}

@@ -1,0 +1,36 @@
+@use '../../../../styles/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.rx-detail {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: t.$rx-radius;
+  background: t.$rx-bg;
+  font-size: 0.875rem;
+}
+
+.rx-prose {
+  white-space: pre-wrap; // keeps the line breaks the requester typed
+  overflow-wrap: anywhere;
+}
+
+// A definition list as a two-column grid: labels left, values right.
+.rx-dl {
+  display: grid;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  gap: 0.375rem 1rem;
+  margin: 0 0 0.5rem;
+
+  dt {
+    color: t.$rx-muted;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

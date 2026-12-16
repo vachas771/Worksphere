@@ -1,0 +1,109 @@
+<app-page-header
+  [title]="greeting() + ', ' + firstName()"
+  subtitle="Employee ID cards, office maintenance, furniture and workplace requests."
+  actionLabel="Review approvals"
+  actionIcon="bi-patch-check"
+  (action)="openApprovals()"
+/>
+
+@if (state(); as s) {
+  @if (s.status === 'loading') {
+    <app-loader message="Loading your dashboard…" />
+  } @else if (s.status === 'error') {
+    <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <span>{{ s.message }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+    </div>
+  } @else if (s.status === 'ready') {
+    @let d = s.data;
+
+    <!-- Four stat cards. Each is a link into the matching Requests tab. -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <a class="rx-stat-link" routerLink="/hr/requests" [queryParams]="{ scope: 'new' }">
+          <app-stat-card label="New requests" [value]="d.stats.newRequests" icon="bi-inbox" tone="primary" hint="Waiting to be picked up" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <a class="rx-stat-link" routerLink="/hr/requests" [queryParams]="{ scope: 'approvals' }">
+          <app-stat-card label="Pending approvals" [value]="d.stats.pendingApprovals" icon="bi-patch-question" tone="warning" hint="Need a decision" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <a class="rx-stat-link" routerLink="/hr/requests" [queryParams]="{ scope: 'active' }">
+          <app-stat-card label="In progress" [value]="d.stats.inProgress" icon="bi-gear" tone="neutral" hint="Assigned, including on hold" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <a class="rx-stat-link" routerLink="/hr/requests" [queryParams]="{ scope: 'completed' }">
+          <app-stat-card label="Completed" [value]="d.stats.completed" icon="bi-check2-circle" tone="success" [hint]="d.stats.rejected + ' rejected'" />
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-xl-8">
+        <section class="rx-card overflow-hidden" aria-labelledby="awaiting-title">
+          <div class="rx-panel__header">
+            <h2 id="awaiting-title" class="rx-panel__title">Awaiting your decision</h2>
+            <a routerLink="/hr/requests" [queryParams]="{ scope: 'approvals' }">View all</a>
+          </div>
+
+          @if (d.awaiting.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Requests waiting for approval, closest deadline first</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col" class="d-none d-md-table-cell">Approval</th>
+                    <th scope="col">SLA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of d.awaiting; track row.ticket.id) {
+                    <tr>
+                      <td class="fw-semibold text-nowrap">{{ row.ticket.id }}</td>
+                      <td>
+                        <a class="rx-ticket-link" [routerLink]="['/hr/requests', row.ticket.id]">{{ row.ticket.title }}</a>
+                        <small class="d-block text-body-secondary">{{ row.requesterName }} · {{ row.categoryName }}</small>
+                      </td>
+                      <td><app-priority-badge [priority]="row.ticket.priority" /></td>
+                      <td class="d-none d-md-table-cell">
+                        @if (row.ticket.approval; as approval) {
+                          <app-approval-badge [state]="approval.state" />
+                        }
+                      </td>
+                      <td><app-sla-badge [sla]="row.sla" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="p-4 text-center text-body-secondary mb-0">No requests are waiting for approval.</p>
+          }
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <section class="rx-card overflow-hidden" aria-labelledby="types-title">
+          <div class="rx-panel__header">
+            <h2 id="types-title" class="rx-panel__title">Requests by type</h2>
+          </div>
+          <ul class="rx-types">
+            @for (type of d.byType; track type.categoryId) {
+              <li class="rx-types__item">
+                <span class="rx-types__icon" aria-hidden="true"><i class="bi" [class]="type.icon"></i></span>
+                <span class="rx-types__name">{{ type.name }}</span>
+                <span class="text-body-secondary small text-nowrap">{{ type.open }} open · {{ type.total }} total</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  }
+}

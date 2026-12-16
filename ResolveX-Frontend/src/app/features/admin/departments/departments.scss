@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.rx-reason {
+  max-width: 17rem; // keeps a long explanation from stretching the row
+  font-size: 0.75rem;
+}
+
+fieldset {
+  min-width: 0; // browsers give fieldsets a content-sized minimum width by default
+}

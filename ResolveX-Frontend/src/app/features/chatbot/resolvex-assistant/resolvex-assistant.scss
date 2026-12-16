@@ -1,0 +1,171 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-chat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &__head {
+    @include m.flex-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid t.$rx-border;
+  }
+
+  &__avatar {
+    @include m.flex-center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: t.$rx-navy;
+    color: #fff;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &__tag {
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  // The messages scroll INSIDE this box, so the page itself never jumps.
+  &__scroll {
+    height: 30rem; // fallback for browsers without dvh
+    height: min(34rem, 62dvh);
+    min-height: 18rem;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: t.$rx-bg;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 1rem 0;
+    text-align: center;
+  }
+
+  &__hero {
+    @include m.flex-center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0.875rem;
+    background: var(--rx-accent-bg-strong);
+    color: var(--rx-accent-text);
+    font-size: 1.5rem;
+  }
+
+  &__privacy {
+    margin: 1.25rem 0 0;
+    color: t.$rx-muted;
+    font-size: 0.8125rem;
+  }
+
+  // Textarea and button share the first row; the footer spans the full width below.
+  &__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid t.$rx-border;
+
+    textarea {
+      resize: vertical;
+      max-height: 10rem;
+    }
+  }
+
+  &__foot {
+    @include m.flex-between;
+    grid-column: 1 / -1;
+    gap: 0.5rem;
+  }
+}
+
+// Typing indicator: three dots that bounce one after another.
+.rx-typing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  color: t.$rx-muted;
+  font-size: 0.8125rem;
+
+  &__dots span {
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.2rem;
+    border-radius: 50%;
+    background: currentColor;
+    animation: rx-bounce 1s infinite ease-in-out;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+
+  &__stop {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: t.$rx-blue;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // For people who ask their system for less motion: keep the dots, stop the bouncing.
+  @media (prefers-reduced-motion: reduce) {
+    &__dots span {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+}
+
+@keyframes rx-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+
+  40% {
+    transform: translateY(-0.25rem);
+    opacity: 1;
+  }
+}

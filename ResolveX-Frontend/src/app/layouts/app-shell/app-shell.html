@@ -1,0 +1,24 @@
+<a class="rx-skip-link" href="#main-content" (click)="skipToMain($event, main)">Skip to main content</a>
+<div class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</div>
+
+<div class="rx-shell">
+  <app-sidebar
+    [items]="navItems()"
+    [portalName]="portalName()"
+    [open]="sidebarOpen()"
+    (closeRequested)="closeSidebar()"
+    (logoutClicked)="logout()"
+  />
+
+  <!-- `inert` makes everything inside unfocusable, unclickable and invisible to screen readers.
+       While the mobile menu is open, the page behind it must behave that way. -->
+  <div class="rx-shell__body" [attr.inert]="sidebarOpen() ? '' : null">
+    <app-navbar [sidebarOpen]="sidebarOpen()" (menuToggle)="toggleSidebar()" (logoutClicked)="logout()" />
+
+    <main #main id="main-content" class="rx-shell__main" tabindex="-1">
+      <div class="rx-shell__container">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

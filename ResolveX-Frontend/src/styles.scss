@@ -1,0 +1,478 @@
+// Sass modules first: @use must come before everything else.
+@use 'styles/tokens' as t;
+@use 'styles/mixins' as m;
+
+// 1. Override Bootstrap's variables BEFORE importing it.
+//    Bootstrap declares every variable with !default, which means
+//    "only set this if the project hasn't already".
+$primary: t.$rx-navy;
+$secondary: t.$rx-blue;
+$success: t.$rx-success;
+$warning: t.$rx-warning;
+$danger: t.$rx-danger;
+
+$body-bg: #f8fafc;
+$body-color: #0f172a;
+$link-color: #2563eb;
+$border-color: #e2e8f0;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-size-base: 0.9375rem;
+$headings-font-weight: 600;
+
+$border-radius: t.$rx-radius;
+$border-radius-lg: t.$rx-radius-lg;
+$input-focus-border-color: t.$rx-blue;
+
+// 2. Import Bootstrap's SCSS source (built with our overrides)
+@import 'bootstrap/scss/bootstrap';
+
+// 3. ResolveX globals
+:root {
+  --rx-bg: var(--rx-bg);
+  --rx-surface: #ffffff;
+  --rx-text: #0f172a;
+  --rx-text-soft: var(--rx-text-soft);
+  --rx-muted: #64748b;
+  --rx-border: #e2e8f0;
+  --rx-hover: var(--rx-hover);
+  --rx-accent-bg: var(--rx-accent-bg);
+  --rx-accent-bg-strong: var(--rx-accent-bg-strong);
+  --rx-accent-text: var(--rx-accent-text);
+  --rx-heading: #172554;
+  --rx-link: #2563eb;
+  --rx-warn-text: var(--rx-warn-text);
+  --rx-danger-bg: var(--rx-danger-bg);
+  --rx-danger-border: var(--rx-danger-border);
+  --rx-danger-text: var(--rx-danger-text);
+
+  --rx-navy: #{t.$rx-heading};
+  --rx-blue: #{t.$rx-link};
+  --rx-sidebar-width: #{t.$rx-sidebar-width};
+  --rx-navbar-height: #{t.$rx-navbar-height};
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+// Keyboard users must always see where focus is (accessibility)
+:focus-visible {
+  outline: 2px solid t.$rx-blue;
+  outline-offset: 2px;
+}
+
+// Reusable white card
+.rx-card {
+  @include m.card-surface;
+}
+
+// Show/hide-password button that matches Bootstrap inputs
+.rx-toggle {
+  background: t.$rx-surface;
+  border: 1px solid var(--bs-border-color);
+  color: t.$rx-muted;
+
+  &:hover {
+    background: t.$rx-bg;
+    color: t.$rx-navy;
+  }
+}
+// Link to a ticket inside tables
+.rx-ticket-link {
+  color: t.$rx-navy;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: t.$rx-blue;
+    text-decoration: underline;
+  }
+}
+
+// Card header row used by dashboard, ticket details and others
+.rx-panel__header {
+  @include m.flex-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid t.$rx-border;
+}
+
+.rx-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+// ===== Shared list styles (extracted in Phase 10, after four repeats) =====
+
+// Filter bar: one column on phones, two from 768px. The modifiers set the
+// desktop layout: search gets twice the share of each select (2fr vs 1fr)
+// and the Clear button is only as wide as its content (auto).
+.rx-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid t.$rx-border;
+
+  @include m.respond-to(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--4 {
+    @include m.respond-to(lg) {
+      grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+      align-items: end;
+    }
+  }
+
+  &--5 {
+    @include m.respond-to(lg) {
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+      align-items: end;
+    }
+  }
+}
+
+// Dim the table while the next page loads.
+.rx-table {
+  transition: opacity 0.15s ease;
+
+  &.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+    cursor: progress;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.rx-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  i {
+    color: t.$rx-muted;
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    color: t.$rx-blue;
+  }
+}
+
+// ATTRIBUTE SELECTOR: styles whichever header is currently sorted.
+th[aria-sort='ascending'],
+th[aria-sort='descending'] {
+  color: t.$rx-navy;
+
+  .rx-sort i {
+    color: t.$rx-blue;
+  }
+}
+
+.rx-subject {
+  min-width: 13rem;
+}
+
+// A stat card that is also a link.
+.rx-stat-link {
+  display: block;
+  border-radius: t.$rx-radius-lg;
+  color: inherit;
+  text-decoration: none;
+
+  @include m.hover-lift;
+}
+// Active / Deactivated pill: text AND icon, never color alone (extracted in Phase 10, Part 2).
+.rx-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--active {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &--inactive {
+    background: #e2e8f0;
+    color: #334155;
+  }
+}
+// Suggested-question pills (used by the AI Assistant page and its message bubbles)
+.rx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-chip {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: var(--rx-accent-bg);
+  color: var(--rx-accent-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--rx-accent-bg-strong);
+  }
+  // ===== Dark theme (Phase 15) =====
+  [data-bs-theme='dark'] {
+    --rx-bg: #0b1220;
+    --rx-surface: #111a2e;
+    --rx-text: #e2e8f0;
+    --rx-text-soft: #cbd5e1;
+    --rx-muted: #94a3b8;
+    --rx-border: #25324d;
+    --rx-hover: #1a2540;
+    --rx-accent-bg: #14213d;
+    --rx-accent-bg-strong: #1e3a8a;
+    --rx-accent-text: #bfdbfe;
+    --rx-heading: #e2e8f0;
+    --rx-link: #60a5fa;
+    --rx-warn-text: #fbbf24;
+    --rx-danger-bg: #3f1d1d;
+    --rx-danger-border: #7f1d1d;
+    --rx-danger-text: #fca5a5;
+
+    // Bootstrap's own variables follow ours.
+    --bs-body-bg: #0b1220;
+    --bs-body-color: #e2e8f0;
+    --bs-border-color: #25324d;
+    --bs-link-color: #60a5fa;
+    --bs-link-color-rgb: 96, 165, 250;
+    --bs-link-hover-color: #93c5fd;
+    --bs-link-hover-color-rgb: 147, 197, 253;
+
+    // Our navy primary is too dark to see on a dark page, so lighten the interactive parts.
+    .btn-primary {
+      --bs-btn-bg: #2563eb;
+      --bs-btn-border-color: #2563eb;
+      --bs-btn-hover-bg: #1d4ed8;
+      --bs-btn-hover-border-color: #1d4ed8;
+      --bs-btn-active-bg: var(--rx-accent-text);
+      --bs-btn-active-border-color: var(--rx-accent-text);
+      --bs-btn-disabled-bg: #2563eb;
+      --bs-btn-disabled-border-color: #2563eb;
+    }
+
+    .btn-outline-primary,
+    .btn-outline-secondary {
+      --bs-btn-color: #93c5fd;
+      --bs-btn-border-color: #3b5188;
+      --bs-btn-hover-bg: #2563eb;
+      --bs-btn-hover-border-color: #2563eb;
+      --bs-btn-hover-color: #fff;
+      --bs-btn-active-bg: #1d4ed8;
+      --bs-btn-active-border-color: #1d4ed8;
+      --bs-btn-active-color: #fff;
+      --bs-btn-disabled-color: #64748b;
+      --bs-btn-disabled-border-color: #334155;
+   }
+
+   .text-primary {
+    color: #93c5fd !important;
+   }
+
+   .progress {
+    --bs-progress-bar-bg: #3b82f6;
+   }
+
+   .pagination {
+    --bs-pagination-color: #93c5fd;
+    --bs-pagination-active-bg: #2563eb;
+    --bs-pagination-active-border-color: #2563eb;
+   }
+  }
+}
+// ===== Shared detail-page styles (extracted in Phase 15 after repeating in 3 to 4 components) =====
+.rx-ticket-head {
+  margin-bottom: 1.5rem;
+
+  &__id {
+    margin: 0 0 0.25rem;
+    color: t.$rx-muted;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+
+    @include m.respond-to(md) {
+      font-size: 1.75rem;
+    }
+  }
+}
+
+// Dim a page while it reloads.
+.rx-stale {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.rx-prose {
+  white-space: pre-wrap; // keeps the line breaks the author typed
+  overflow-wrap: anywhere;
+}
+
+// A definition list as a two-column grid: labels left, values right.
+.rx-dl {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  margin: 0;
+
+  dt {
+    color: t.$rx-muted;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rx-bar {
+  height: 0.375rem;
+}
+
+// Segmented control: buttons acting as a toggle. aria-pressed tells screen readers which is on,
+// and the SAME attribute drives the visual style.
+.rx-segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem;
+  border-radius: t.$rx-radius;
+  background: var(--rx-hover);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--rx-text-soft);
+    font-weight: 500;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: t.$rx-surface;
+      color: t.$rx-heading;
+      box-shadow: t.$rx-shadow-sm;
+    }
+  }
+}
+
+.rx-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.75rem;
+  color: t.$rx-muted;
+  font-size: 0.8125rem;
+
+  &--internal {
+    color: var(--rx-warn-text);
+  }
+}
+
+// ===== Respect the user's motion preference everywhere (Phase 15) =====
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ===== Print (Phase 15): content only, light colours, no chrome =====
+@media print {
+  :root,
+  [data-bs-theme='dark'] {
+    --rx-bg: #fff;
+    --rx-surface: #fff;
+    --rx-text: #000;
+    --rx-text-soft: #222;
+    --rx-muted: #444;
+    --rx-border: #bbb;
+    --rx-heading: #000;
+    --rx-link: #000;
+    --bs-body-bg: #fff;
+    --bs-body-color: #000;
+  }
+
+  .rx-skip-link,
+  .rx-sidebar,
+  .rx-backdrop,
+  app-navbar,
+  app-pagination,
+  app-confirm-dialog,
+  .rx-filters,
+  .rx-chart__toggle,
+  .rx-chat__form,
+  .btn {
+    display: none !important;
+  }
+
+  .rx-shell {
+    display: block !important;
+  }
+
+  .rx-shell__main {
+    padding: 0 !important;
+  }
+
+  .rx-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

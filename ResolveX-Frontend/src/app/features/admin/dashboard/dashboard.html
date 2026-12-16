@@ -1,0 +1,132 @@
+<app-page-header
+  [title]="greeting() + ', ' + firstName()"
+  subtitle="A company-wide view of people and tickets across every team."
+  actionLabel="Manage users"
+  actionIcon="bi-people"
+  (action)="openUsers()"
+/>
+
+@if (state(); as s) {
+  @if (s.status === 'loading') {
+    <app-loader message="Loading your dashboard…" />
+  } @else if (s.status === 'error') {
+    <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+      <span>{{ s.message }}</span>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Try again</button>
+    </div>
+  } @else if (s.status === 'ready') {
+    @let d = s.data;
+
+    <!-- Six stat cards: 1 column, 2 from 576px, 3 from 1200px -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-4">
+        <a class="rx-stat-link" routerLink="/admin/users">
+          <app-stat-card label="Active users" [value]="d.stats.activeUsers" icon="bi-people" tone="primary" [hint]="d.stats.totalUsers + ' accounts in total'" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <a class="rx-stat-link" routerLink="/admin/tickets">
+          <app-stat-card label="Total tickets" [value]="d.stats.totalTickets" icon="bi-ticket-perforated" tone="neutral" [hint]="(d.stats.totalTickets - d.stats.openTickets) + ' resolved or closed'" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <a class="rx-stat-link" routerLink="/admin/tickets">
+          <app-stat-card label="Open tickets" [value]="d.stats.openTickets" icon="bi-folder2-open" tone="warning" [hint]="d.stats.unassigned + ' unassigned'" />
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <app-stat-card label="Critical priority" [value]="d.stats.critical" icon="bi-exclamation-octagon" tone="danger" hint="Open, both teams" />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <app-stat-card label="SLA breached" [value]="d.stats.slaBreached" icon="bi-stopwatch" tone="danger" [hint]="d.stats.slaAtRisk + ' more at risk'" />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-4">
+        <app-stat-card label="Pending approvals" [value]="d.stats.pendingApprovals" icon="bi-patch-question" tone="success" hint="Waiting for HR" />
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-xl-8">
+        <section class="rx-card overflow-hidden" aria-labelledby="attention-title">
+          <div class="rx-panel__header">
+            <h2 id="attention-title" class="rx-panel__title">Needs attention</h2>
+            <a routerLink="/admin/tickets">All tickets</a>
+          </div>
+
+          @if (d.attention.length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">The most urgent open tickets across both teams</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col" class="d-none d-md-table-cell">Status</th>
+                    <th scope="col">SLA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of d.attention; track row.ticket.id) {
+                    <tr>
+                      <td class="fw-semibold text-nowrap">{{ row.ticket.id }}</td>
+                      <td>
+                        <a class="rx-ticket-link" [routerLink]="workspaceLink(row)">{{ row.ticket.title }}</a>
+                        <small class="d-block text-body-secondary">{{ teamLabels[row.team] }} · {{ row.requesterName }}</small>
+                      </td>
+                      <td><app-priority-badge [priority]="row.ticket.priority" /></td>
+                      <td class="d-none d-md-table-cell"><app-status-badge [status]="row.ticket.status" /></td>
+                      <td><app-sla-badge [sla]="row.sla" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="p-4 text-center text-body-secondary mb-0">Nothing needs attention right now.</p>
+          }
+        </section>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <section class="rx-card overflow-hidden mb-4" aria-labelledby="teams-title">
+          <div class="rx-panel__header">
+            <h2 id="teams-title" class="rx-panel__title">Workload by team</h2>
+          </div>
+          <ul class="rx-list">
+            @for (team of d.teams; track team.team) {
+              <li class="rx-list__item">
+                <div class="d-flex justify-content-between mb-1">
+                  <strong>{{ teamLabels[team.team] }}</strong>
+                  <span class="text-body-secondary small">{{ team.open }} open of {{ team.total }}</span>
+                </div>
+                <div
+                  class="progress rx-bar" role="progressbar" [attr.aria-label]="teamLabels[team.team] + ' open tickets'"
+                  aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="team.openPercent"
+                >
+                  <div class="progress-bar" [style.width.%]="team.openPercent"></div>
+                </div>
+                <small class="text-body-secondary">{{ team.breached }} overdue</small>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="rx-card overflow-hidden" aria-labelledby="roles-title">
+          <div class="rx-panel__header">
+            <h2 id="roles-title" class="rx-panel__title">Active users by role</h2>
+            <a routerLink="/admin/users">Manage</a>
+          </div>
+          <ul class="rx-list">
+            @for (item of d.roles; track item.role) {
+              <li class="rx-list__item d-flex justify-content-between">
+                <span>{{ roleLabels[item.role] }}</span>
+                <strong>{{ item.count }}</strong>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  }
+}

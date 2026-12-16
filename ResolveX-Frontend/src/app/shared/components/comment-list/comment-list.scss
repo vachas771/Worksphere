@@ -1,0 +1,63 @@
+@use '../../../../styles/tokens' as t;
+@use '../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.rx-comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-comment {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid t.$rx-border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &.is-mine {
+    background: t.$rx-bg;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  &__text {
+    margin: 0;
+    white-space: pre-wrap; // keeps the author's line breaks
+    overflow-wrap: anywhere; // breaks very long words instead of overflowing
+  }
+}
+
+.rx-avatar {
+  @include m.flex-center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &.is-staff {
+    background: t.$rx-navy;
+    color: #fff;
+  }
+}

@@ -1,0 +1,38 @@
+<div class="rx-auth">
+  <!-- Brand panel: hidden on small screens (see SCSS) -->
+  <aside class="rx-auth__brand">
+    <div class="rx-auth__logo">
+      <span class="rx-auth__mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+      <span>ResolveX</span>
+    </div>
+
+    <div>
+      <p class="rx-auth__tagline">Resolve workplace issues faster.</p>
+      <ul class="rx-auth__features list-unstyled">
+        <li><i class="bi bi-lightning-charge" aria-hidden="true"></i> Raise IT and workplace requests in seconds</li>
+        <li><i class="bi bi-diagram-3" aria-hidden="true"></i> Track every ticket from creation to resolution</li>
+        <li><i class="bi bi-robot" aria-hidden="true"></i> Get instant answers from the AI assistant</li>
+      </ul>
+    </div>
+
+    <small class="rx-auth__footer">© {{ year }} ResolveX. For internal company use.</small>
+  </aside>
+
+  <main class="rx-auth__panel">
+    <div class="rx-auth__content">
+      <!-- Compact logo, only when the brand panel is hidden -->
+      <div class="rx-auth__logo rx-auth__logo--compact d-lg-none">
+        <span class="rx-auth__mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        <span>ResolveX</span>
+      </div>
+
+      <h1 class="rx-auth__heading">{{ heading() }}</h1>
+      @if (subtitle()) {
+        <p class="text-body-secondary mb-4">{{ subtitle() }}</p>
+      }
+
+      <!-- Whatever the parent places between <app-auth-shell> tags appears here -->
+      <ng-content />
+    </div>
+  </main>
+</div>
