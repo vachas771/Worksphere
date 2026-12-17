@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using ResolveX.Application.Interfaces;
 using ResolveX.Core.Entities;
 using ResolveX.Core.Interfaces;
@@ -17,7 +19,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         string connectionString,
         JwtSettings jwtSettings,
-        FileStorageSettings storageSettings)
+        FileStorageSettings storageSettings,
+        IConfiguration configuration)
     {
         // ----- Database -----
         services.AddDbContext<ApplicationDbContext>(options =>
@@ -42,7 +45,13 @@ public static class DependencyInjection
                 options.User.RequireUniqueEmail = true;
             })
             .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.Configure<DataProtectionTokenProviderOptions>(options =>
+            options.TokenLifespan = TimeSpan.FromHours(1));
+        services.Configure<SmtpSettings>(configuration.GetSection("Smtp"));
+        services.Configure<PasswordResetSettings>(configuration.GetSection("PasswordReset"));
 
         // ----- JWT -----
         services.AddSingleton(jwtSettings);
@@ -62,6 +71,7 @@ public static class DependencyInjection
 
         // ----- Infrastructure-level services (they need Identity) -----
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<ISlaPolicyRepository, SlaPolicyRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();

@@ -55,4 +55,8 @@ export class MockAuthApi extends AuthApi {
   requestPasswordReset(_email: string): Observable<void> {
     return timer(this.latency).pipe(map(() => undefined));
   }
+
+  resetPassword(_request: { email: string; token: string; newPassword: string }): Observable<void> {
+    return timer(this.latency).pipe(map(() => undefined));
+  }
 }

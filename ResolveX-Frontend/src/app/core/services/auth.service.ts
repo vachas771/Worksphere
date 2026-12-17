@@ -42,6 +42,10 @@ export class AuthService {
     return this.api.requestPasswordReset(email);
   }
 
+  resetPassword(request: { email: string; token: string; newPassword: string }): Observable<void> {
+    return this.api.resetPassword(request);
+  }
+
   logout(): void {
     this.clearStorage();
     this.session.set(null);

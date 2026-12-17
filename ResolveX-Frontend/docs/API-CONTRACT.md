@@ -10,7 +10,7 @@ data and will get an HTTP client when the endpoint exists.
 |---|---|
 | Base URL | `http://localhost:5000/api` in development, `/api` in production |
 | Format | JSON, **camelCase** property names (the System.Text.Json default). Dates are ISO 8601 UTC strings |
-| Auth | `Authorization: Bearer <jwt>` on every call except login, register and forgot-password |
+| Auth | `Authorization: Bearer <jwt>` on every call except login, register, forgot-password and reset-password |
 | JWT claims | `sub` (user id), `role` (`employee`, `support`, `hr`, `admin`), `exp` |
 | JWT lifetime | 60 minutes or less. An expired or invalid token returns **401** |
 | Errors | RFC 9457 `ProblemDetails` (below). 5xx responses must NOT contain exception text |
@@ -52,8 +52,8 @@ data and will get an HTTP client when the endpoint exists.
    change settings). The browser can be edited, so hiding a button protects nothing.
 2. Filter by ownership on the server: an employee only ever receives their own tickets.
 3. Hash passwords with ASP.NET Core Identity (PBKDF2) or BCrypt. Never log passwords or tokens.
-4. Login: identical response for "unknown email" and "wrong password". Rate limit login, register and forgot-password.
-5. Forgot-password always answers **202**, whether or not the email exists.
+4. Login: identical response for "unknown email" and "wrong password". Rate limit login, register, forgot-password and reset-password.
+5. Forgot-password answers **202**, whether or not the email exists. A mail configuration failure returns a generic server error before looking up the submitted email.
 6. Internal notes (`internal: true`) are **never** returned to employees.
 7. The Copilot Studio **Direct Line secret lives only on the server**. The browser never sees it.
 8. Use HTTPS in production. Set `Cache-Control: no-store` on auth responses.
@@ -65,7 +65,10 @@ data and will get an HTTP client when the endpoint exists.
 |---|---|---|---|---|
 | POST | `/auth/login` | `{ "email", "password" }` | 200 `AuthSession` | 400, 401 wrong credentials, 403 deactivated account, 429 |
 | POST | `/auth/register` | `{ "fullName", "email", "password", "departmentId" }` | 201 `User` (role always `employee`) | 400, 409 email in use |
-| POST | `/auth/forgot-password` | `{ "email" }` | 202, empty body | 400, 429 |
+| POST | `/auth/forgot-password` | `{ "email" }` | 202, empty body | 400, 429, 5xx if mail is not configured |
+| POST | `/auth/reset-password` | `{ "email", "token", "newPassword" }` | 204, empty body | 400, 429 |
+
+Reset links use ASP.NET Core Identity tokens that expire after one hour. A successful reset revokes the user's refresh-token sessions.
 
 ```json
 // AuthSession

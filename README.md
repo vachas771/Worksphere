@@ -42,7 +42,17 @@ dotnet user-secrets set "JwtSettings:SecretKey" "<32+ character signing key>" --
 dotnet user-secrets set "SeedAdmin:Email" "admin@company.com" --project ResolveX.API
 dotnet user-secrets set "SeedAdmin:Password" "<strong password>" --project ResolveX.API
 dotnet user-secrets set "SeedAdmin:FullName" "System Administrator" --project ResolveX.API
+dotnet user-secrets set "Smtp:Host" "<smtp-host>" --project ResolveX.API
+dotnet user-secrets set "Smtp:Port" "587" --project ResolveX.API
+dotnet user-secrets set "Smtp:Username" "<smtp-username>" --project ResolveX.API
+dotnet user-secrets set "Smtp:Password" "<smtp-password>" --project ResolveX.API
+dotnet user-secrets set "Smtp:FromAddress" "<verified-sender-address>" --project ResolveX.API
+dotnet user-secrets set "PasswordReset:FrontendUrl" "http://localhost:4200/reset-password" --project ResolveX.API
 ```
+
+For an SMTP relay that does not require authentication, omit `Smtp:Username` and `Smtp:Password`.
+Production must set `PasswordReset:FrontendUrl` to the HTTPS reset-password page on the deployed frontend.
+SMTP credentials belong in User Secrets or environment variables, never in checked-in settings files.
 
 Apply existing migrations and start the API:
 
@@ -70,7 +80,7 @@ Internal project names and namespaces remain `ResolveX.*` where they are establi
 
 - Completed: authentication, registration, JWT authorization, departments, categories, tickets, comments,
   history, ticket actions, dashboards, SLA, notifications and health endpoints
-- Pending: frontend forgot-password implementation has no matching backend password-reset endpoint yet
+- Completed: password reset uses Identity tokens (one-hour expiry), SMTP email, and a public reset form
 - Pending: AI assistant HTTP endpoint is not implemented
 
 ## Repository structure

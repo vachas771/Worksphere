@@ -126,4 +126,9 @@ public class SessionService : ISessionService
 
         await _refreshTokens.TryRevokeAsync(stored.Id, replacedByHash: null, DateTime.UtcNow);
     }
+
+    public async Task LogoutAllAsync(string userId)
+    {
+        await _refreshTokens.RevokeAllForUserAsync(userId);
+    }
 }

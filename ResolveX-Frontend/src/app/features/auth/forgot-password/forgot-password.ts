@@ -22,6 +22,7 @@ export class ForgotPassword {
 
   readonly submitting = signal(false);
   readonly sent = signal(false);
+  readonly errorMessage = signal('');
 
   get emailInvalid(): boolean {
     const control = this.form.controls.email;
@@ -33,6 +34,7 @@ export class ForgotPassword {
       this.form.markAllAsTouched();
       return;
     }
+    this.errorMessage.set('');
     this.submitting.set(true);
     this.auth
       .requestPasswordReset(this.form.controls.email.value)
@@ -40,6 +42,10 @@ export class ForgotPassword {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.submitting.set(false)),
       )
-      .subscribe(() => this.sent.set(true));
+      .subscribe({
+        next: () => this.sent.set(true),
+        error: (error: unknown) =>
+          this.errorMessage.set(error instanceof Error ? error.message : 'Could not send reset instructions. Please try again.'),
+      });
   }
 }

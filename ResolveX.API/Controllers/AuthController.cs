@@ -54,6 +54,43 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Emails a time-limited password-reset link when the account exists. Public.</summary>
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
+    [HttpPost("forgot-password")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestDto request)
+    {
+        Response.Headers["Cache-Control"] = "no-store";
+        await _authService.RequestPasswordResetAsync(request.Email, HttpContext.RequestAborted);
+        return Accepted();
+    }
+
+    /// <summary>Sets a new password using a valid reset token. Public.</summary>
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
+    [HttpPost("reset-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequestDto request)
+    {
+        Response.Headers["Cache-Control"] = "no-store";
+        var result = await _authService.ResetPasswordAsync(request.Email, request.Token, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Title = "Password reset failed",
+                Detail = result.Errors.FirstOrDefault() ?? "The reset link is invalid or has expired.",
+                Status = StatusCodes.Status400BadRequest
+            });
+        }
+
+        return NoContent();
+    }
+
     /// <summary>
     /// Trades a refresh token for a new access token and a NEW refresh token (the old one stops working).
     /// Public: the refresh token is the credential.

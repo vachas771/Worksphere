@@ -46,7 +46,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 // ---------- 3. Register services (Dependency Injection container) ----------
-builder.Services.AddInfrastructure(connectionString, jwtSettings, storageSettings);
+builder.Services.AddInfrastructure(connectionString, jwtSettings, storageSettings, builder.Configuration);
 builder.Services.AddApplicationServices();
 builder.Services.AddJwtAuthentication(jwtSettings);
 builder.Services.AddApiRateLimiting(builder.Configuration);

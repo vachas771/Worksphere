@@ -104,4 +104,14 @@ export class HttpAuthApi extends AuthApi {
   requestPasswordReset(email: string): Observable<void> {
     return this.api.post<unknown>('/auth/forgot-password', { email: email.trim() }).pipe(map(() => undefined));
   }
+
+  resetPassword(request: { email: string; token: string; newPassword: string }): Observable<void> {
+    return this.api
+      .post<unknown>('/auth/reset-password', {
+        email: request.email.trim(),
+        token: request.token,
+        newPassword: request.newPassword,
+      })
+      .pipe(map(() => undefined));
+  }
 }

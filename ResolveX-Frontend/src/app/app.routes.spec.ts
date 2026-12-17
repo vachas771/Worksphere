@@ -41,6 +41,7 @@ describe('route protection (the real route table)', () => {
     it('can open the public pages', async () => {
       expect(await visit('/register')).toBe('/register');
       expect(await visit('/forgot-password')).toBe('/forgot-password');
+      expect(await visit('/reset-password?email=user%40company.com&token=token')).toBe('/reset-password?email=user@company.com&token=token');
       expect(await visit('/forbidden')).toBe('/forbidden');
       expect(await visit('/nonsense')).toBe('/nonsense'); // the 404 page, not a redirect
     });
@@ -103,6 +104,11 @@ describe('route protection (the real route table)', () => {
       expect(await visit('/login')).toBe('/hr/dashboard');
       expect(await visit('/register')).toBe('/hr/dashboard');
       expect(await visit('/')).toBe('/hr/dashboard');
+    });
+
+    it('can open a password reset link while signed in', async () => {
+      expect(await visit('/reset-password?email=user%40company.com&token=token'))
+        .toBe('/reset-password?email=user@company.com&token=token');
     });
   });
 });

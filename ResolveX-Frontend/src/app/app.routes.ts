@@ -33,6 +33,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
+    path: 'reset-password',
+    title: 'Choose a new password | ResolveX',
+    loadComponent: () => import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     path: 'forbidden',
     title: 'Access denied | ResolveX',
     loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),

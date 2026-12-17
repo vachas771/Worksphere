@@ -12,4 +12,7 @@ public interface ISessionService
 
     /// <summary>Ends the session that belongs to this refresh token.</summary>
     Task LogoutAsync(string refreshToken);
+
+    /// <summary>Ends all refresh-token sessions that belong to a user.</summary>
+    Task LogoutAllAsync(string userId);
 }

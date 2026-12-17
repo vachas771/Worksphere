@@ -172,4 +172,12 @@ public class SessionServiceTests
 
         await _refreshTokens.DidNotReceive().TryRevokeAsync(Arg.Any<int>(), Arg.Any<string?>(), Arg.Any<DateTime>());
     }
+
+    [Fact]
+    public async Task Logout_all_revokes_every_refresh_token_for_the_user()
+    {
+        await CreateService().LogoutAllAsync("user-1");
+
+        await _refreshTokens.Received(1).RevokeAllForUserAsync("user-1");
+    }
 }

@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
+import { AuthApi } from '../../../core/services/auth-api';
 import { mockApiProviders, sleep } from '../../../testing/test-utils';
 import { ForgotPassword } from './forgot-password';
 
@@ -31,5 +33,15 @@ describe('ForgotPassword', () => {
     fixture.detectChanges();
     expect(component.sent()).toBe(true);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('reset instructions are on their way');
+  });
+
+  it('shows a useful error when the reset request fails', async () => {
+    spyOn(TestBed.inject(AuthApi), 'requestPasswordReset').and.returnValue(throwError(() => new Error('Try again later.')));
+    component.form.controls.email.setValue('employee@resolvex.dev');
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Try again later.');
+    expect(component.submitting()).toBe(false);
   });
 });

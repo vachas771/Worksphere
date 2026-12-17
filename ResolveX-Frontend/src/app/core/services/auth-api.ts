@@ -9,4 +9,5 @@ export abstract class AuthApi {
   abstract login(request: LoginRequest): Observable<AuthSession>;
   abstract register(request: RegisterRequest): Observable<User>;
   abstract requestPasswordReset(email: string): Observable<void>;
+  abstract resetPassword(request: { email: string; token: string; newPassword: string }): Observable<void>;
 }

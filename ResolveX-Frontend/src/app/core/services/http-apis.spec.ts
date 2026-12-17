@@ -123,6 +123,24 @@ describe('HTTP API implementations', () => {
       });
     });
 
+    describe('resetPassword', () => {
+      it('posts the reset token and new password, then resolves on 204', async () => {
+        const result = firstValueFrom(auth.resetPassword({
+          email: ' user@company.com ',
+          token: 'encoded-token',
+          newPassword: 'Str0ng!Pass',
+        }));
+        const http = controller.expectOne(url('/auth/reset-password'));
+        expect(http.request.body).toEqual({
+          email: 'user@company.com',
+          token: 'encoded-token',
+          newPassword: 'Str0ng!Pass',
+        });
+        http.flush(null, { status: 204, statusText: 'No Content' });
+        expect(await result).toBeUndefined();
+      });
+    });
+
     it('reports "no connection" clearly', async () => {
       const pending = errorOf(auth.login({ email: 'x@y.co', password: 'x', rememberMe: false }));
       controller.expectOne(url('/auth/login')).error(new ProgressEvent('error'));

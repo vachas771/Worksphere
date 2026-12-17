@@ -1,6 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ResolveX.Application\ResolveX.Application.csproj" />
     <ProjectReference Include="..\ResolveX.Core\ResolveX.Core.csproj" />
   </ItemGroup>
